@@ -1,0 +1,56 @@
+{
+  "name": "Imaginarium Theater Season 26 (Version \"Luna VIII\", 2026-08-01 to 2026-09-01)",
+  "elements": ["hydro", "electro", "cryo"],
+  "opening_characters": ["Yelan", "Aino", "Flins", "Ororon", "Skirk", "Layla"],
+  "special_guests": ["Arlecchino", "Chevreuse", "Kazuha", "Tighnari"],
+  "min_cast": 28,
+  "max_cast": 32,
+  "acts": [
+    {"index": 1, "name": "Ruin machina incursion", "opponents": [
+      {"name": "Ruin Grader & Drake pack", "enemy_level": 85, "total_hp": 2.0, "enemy_count": 4, "objective": "dps", "tags": ["grouped"], "weight": 0.4},
+      {"name": "Wilderness Exile & Landcruiser", "enemy_level": 85, "total_hp": 1.9, "enemy_count": 4, "objective": "dps", "tags": ["grouped", "wants_electro_charged"], "weight": 0.35},
+      {"name": "Ruin Destroyer assault line", "enemy_level": 85, "total_hp": 2.6, "enemy_count": 6, "objective": "dps", "tags": ["single_target"], "weight": 0.25}
+    ]},
+    {"index": 2, "name": "Tainted phantasm swarm", "opponents": [
+      {"name": "Tainted Water phantasms", "enemy_level": 85, "total_hp": 2.3, "enemy_count": 3, "objective": "dps", "tags": [], "weight": 0.35},
+      {"name": "Fatui skirmish squad", "enemy_level": 85, "total_hp": 2.4, "enemy_count": 4, "objective": "dps", "tags": ["grouped"], "weight": 0.35},
+      {"name": "Qucusaurus ambush", "enemy_level": 85, "total_hp": 2.8, "enemy_count": 4, "objective": "dps", "tags": ["shielded_pyro"], "weight": 0.3}
+    ]},
+    {"index": 3, "name": "Knuckle Duckle", "is_boss": true, "opponents": [
+      {"name": "Knuckle Duckle", "enemy_level": 90, "total_hp": 4.5, "enemy_count": 1, "objective": "dps", "tags": ["wants_electro_charged", "wants_lunar_charged", "single_target"], "weight": 1.0}
+    ]},
+    {"index": 4, "name": "Ley line defense", "opponents": [
+      {"name": "Ruin defense line", "enemy_level": 90, "total_hp": 3.0, "enemy_count": 4, "objective": "survival", "tags": ["heavy_pressure"], "weight": 0.35},
+      {"name": "Fluid Avatar of Lava", "enemy_level": 90, "total_hp": 2.8, "enemy_count": 2, "objective": "survival", "tags": ["shielded_pyro", "heavy_pressure"], "weight": 0.3},
+      {"name": "Ruin Guard defense line", "enemy_level": 90, "total_hp": 3.6, "enemy_count": 6, "objective": "survival", "tags": ["heavy_pressure"], "weight": 0.35}
+    ]},
+    {"index": 5, "name": "Bounty hunt: mimics & nobushi", "opponents": [
+      {"name": "Hydro Mimic swarm", "enemy_level": 90, "total_hp": 3.5, "enemy_count": 7, "objective": "dps", "tags": ["grouped", "wants_freeze"], "weight": 0.35},
+      {"name": "Nobushi patrol", "enemy_level": 90, "total_hp": 3.4, "enemy_count": 3, "objective": "dps", "tags": [], "weight": 0.3},
+      {"name": "Kairagi & Nobushi elites", "enemy_level": 90, "total_hp": 3.9, "enemy_count": 4, "objective": "dps", "tags": ["heavy_pressure"], "weight": 0.35}
+    ]},
+    {"index": 6, "name": "Hiljetta", "is_boss": true, "opponents": [
+      {"name": "Battle-Hardened Elite Treasure Hoarder", "enemy_level": 92, "total_hp": 6.0, "enemy_count": 1, "objective": "dps", "tags": ["requires_freeze", "requires_overload", "single_target"], "weight": 1.0}
+    ]},
+    {"index": 7, "name": "Overseer network assault", "opponents": [
+      {"name": "Overseer mek squad", "enemy_level": 92, "total_hp": 4.6, "enemy_count": 3, "objective": "dps", "tags": ["heavy_pressure"], "weight": 0.35},
+      {"name": "Overseer network duo", "enemy_level": 92, "total_hp": 5.0, "enemy_count": 2, "objective": "dps", "tags": ["wants_freeze", "heavy_pressure"], "weight": 0.3},
+      {"name": "Warrior trio elites", "enemy_level": 92, "total_hp": 5.4, "enemy_count": 6, "objective": "dps", "tags": ["heavy_pressure", "grouped"], "weight": 0.35}
+    ]},
+    {"index": 8, "name": "Overseer network core", "is_boss": true, "opponents": [
+      {"name": "Battle-Hardened Precursor's Secret Source Matrix", "enemy_level": 95, "total_hp": 7.5, "enemy_count": 1, "objective": "dps", "tags": ["aerial", "aerial_hydro", "single_target"], "weight": 1.0}
+    ]},
+    {"index": 9, "name": "Abyss mage bounty hunt", "opponents": [
+      {"name": "Hydro bounty squad", "enemy_level": 95, "total_hp": 5.5, "enemy_count": 2, "objective": "dps", "tags": ["wants_freeze"], "weight": 0.35},
+      {"name": "Electro bounty squad", "enemy_level": 95, "total_hp": 5.7, "enemy_count": 3, "objective": "dps", "tags": ["grouped"], "weight": 0.3},
+      {"name": "Ruin Drake bounty line", "enemy_level": 95, "total_hp": 6.2, "enemy_count": 6, "objective": "dps", "tags": ["aerial"], "weight": 0.35}
+    ]},
+    {"index": 10, "name": "Perpetual Mechanical Array", "is_boss": true, "opponents": [
+      {"name": "Perpetual Mechanical Array", "enemy_level": 100, "total_hp": 10, "enemy_count": 1, "objective": "dps", "tags": ["single_target"], "weight": 1.0}
+    ]}
+  ],
+  "arcana": [
+    {"name": "Lunar arcanum I", "enemy_level": 100, "total_hp": 5.5, "unlock_after_act": 3, "objective": "survival", "tags": ["heavy_pressure", "hp_drain"]},
+    {"name": "Lunar arcanum II", "enemy_level": 100, "total_hp": 8.0, "unlock_after_act": 6, "objective": "survival", "tags": ["heavy_pressure"]}
+  ]
+}

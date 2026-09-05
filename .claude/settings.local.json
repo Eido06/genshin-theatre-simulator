@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Bash(python test_anchors.py)",
+      "WebSearch"
+    ]
+  }
+}

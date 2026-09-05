@@ -1,0 +1,75 @@
+"""Run the simulator and print the report.
+
+Usage: python main.py [n_runs] [team_policy]
+  team_policy: greedy | threshold
+"""
+
+from __future__ import annotations
+
+import sys
+import time
+
+from analytics import (format_boss_teams, format_paired_comparison, format_report,
+                       format_traces, summarize)
+from models import SimConfig, load_roster, load_season
+from policies import (BestOddsOpponentPolicy, GreedyTeamPolicy, LookaheadEconomyPolicy,
+                      RoleGapRecruitPolicy, ThresholdTeamPolicy, VigorAwareArcanaPolicy)
+from simulate import compare_arcana_policies, simulate_many
+
+
+def main() -> None:
+    n_runs = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
+    policy_name = sys.argv[2] if len(sys.argv) > 2 else "threshold"
+
+    roster = load_roster("data/roster.json")
+    season = load_season("data/season.json")
+    cfg = SimConfig(n_runs=n_runs)
+
+    team_policy = {"greedy": GreedyTeamPolicy(),
+                   "threshold": ThresholdTeamPolicy(0.85)}[policy_name]
+    recruit_policy = RoleGapRecruitPolicy()
+    opponent_policy = BestOddsOpponentPolicy()
+    economy_policy = LookaheadEconomyPolicy()
+    arcana_policy = VigorAwareArcanaPolicy()
+
+    print(f"season:  {season.name}")
+    print(f"roster:  {len(roster)} characters "
+          f"({len(roster) - season.min_cast} above minimum)")
+    print(f"policy:  team={team_policy.name}  recruit={recruit_policy.name}  "
+          f"opponent={opponent_policy.name}  economy={economy_policy.name}  "
+          f"arcana={arcana_policy.name}")
+    print(f"model:   k={cfg.logistic_k}  stella_ratio={cfg.stella_ratio}")
+    print()
+
+    t0 = time.perf_counter()
+    output = simulate_many(roster, season, cfg, team_policy, recruit_policy,
+                           opponent_policy=opponent_policy, economy_policy=economy_policy,
+                           arcana_policy=arcana_policy, progress_label="main batch")
+    dt = time.perf_counter() - t0
+
+    print(format_report(summarize(output.results, season), season))
+    print(f"\nsim time: {dt:.1f}s  ({n_runs / dt:.1f} runs/sec)")
+    print("\nsample traces:")
+    print(format_traces(output.results))
+    print("\nbest run:")
+    print(format_traces([output.best_run]))
+    print("\nrepresentative run (typical, not lucky -- see CLAUDE.md P3):")
+    print(format_traces([output.representative_run]))
+    print("\nmost successful teams per boss:")
+    print(format_boss_teams(output.boss_stats, season))
+
+    if season.arcana:
+        # round 4 (R4): separate, smaller N than the main batch -- this runs
+        # two MORE full batches (one per arm) on top of the one above, so
+        # using the same n_runs would triple main.py's runtime by default.
+        arcana_cfg = SimConfig(n_runs=min(n_runs, 500), base_seed=cfg.base_seed)
+        t1 = time.perf_counter()
+        cmp = compare_arcana_policies(roster, season, arcana_cfg, team_policy, recruit_policy,
+                                      opponent_policy=opponent_policy)
+        dt1 = time.perf_counter() - t1
+        print(f"\narcana policy A/B ({dt1:.1f}s):")
+        print(format_paired_comparison(cmp, "with_arcana", "without_arcana"))
+
+
+if __name__ == "__main__":
+    main()
