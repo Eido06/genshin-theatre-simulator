@@ -99,6 +99,24 @@ HARD_GATE_TAGS = {
     "requires_overload": frozenset({"pyro", "electro"}),
 }
 
+# wants_lunar_charged is a hard gate of exactly the same severity
+# (HARD_GATE_PENALTY), but it cannot live in the dict above: HARD_GATE_TAGS is
+# keyed by an element pair and tested with `pair <= have`, i.e. element
+# PRESENCE, while Lunar-Charged additionally requires a converter backed by an
+# enabler or a second converter (see lunar_charge_active in team_scores). It
+# stays special-cased there -- generalising the gate mechanism to "requires
+# reaction R actually active" would be an abstraction over N=1, since every
+# other reaction in this model is genuinely presence-only.
+#
+# These two names are DESCRIPTIVE metadata about that existing behaviour, not a
+# new mechanism and not a balance constant: they exist so the places that need
+# "every hard gate tag" -- policies._team_cost's scarcity premium, and the
+# season editor's tag vocabulary -- share one source of truth instead of each
+# re-listing the exception inline. Adding a genuinely new hard gate means
+# editing team_scores; adding it here alone does nothing.
+ACTIVATION_GATE_TAGS = frozenset({"wants_lunar_charged"})
+ALL_HARD_GATE_TAGS = frozenset(HARD_GATE_TAGS) | ACTIVATION_GATE_TAGS
+
 # plain hydro+electro is only ordinary Electro-Charged (not in
 # STRONG_REACTION_PAIRS); it upgrades to the ATK-scaling Lunar-Charged
 # reaction only with a character who actually has it to convert.
@@ -146,6 +164,28 @@ LUNAR_CHARGE_FULL_STACK_BONUS = 0.10
 # future character needs something similar but different.
 CITLALI_REACTION_TAG = "cryo_res_shred"
 CITLALI_REACTION_BONUS = 0.15
+
+# Hexerei: Secret Rite (v6.2 "Luna III"). Verified 2026-09-06 against live
+# sources: a per-character permanent unlock ("Witch's Homework" quest), but the
+# effect itself only fires with 2+ Hexerei characters in the same party. So it
+# is a team-composition gate -- structurally the Lunar-Charge converter+backup
+# rule rather than a flat per-character bonus -- and belongs here, not folded
+# into kit_quality.
+#
+# tools/build_roster.py emits HEXEREI_TAG only for characters whose unlock is
+# actually done on this account, so an un-unlocked Hexerei character correctly
+# contributes nothing and this rule is inert until the quests are finished.
+#
+# Known Hexerei characters (see tools/character_model.HEXEREI_CHARACTERS):
+# Albedo, Klee, Durin, Venti, Fischl, Razor, Sucrose, Mona, Varka, Nicole,
+# Prune -- of which only Fischl and Mona are eligible for a hydro/electro/cryo
+# season, so expect this to fire about as rarely as Chevreuse's element lock.
+HEXEREI_TAG = "hexerei"
+HEXEREI_MIN_MEMBERS = 2         # CONFIRMED: the rite needs a pair, not a solo
+HEXEREI_PAIR_BONUS = 0.15       # ESTIMATE: same magnitude as CITLALI_REACTION_BONUS,
+                                 # well under ELEMENT_LOCKED_TEAM_BONUS (0.35), since a
+                                 # 2-member presence gate is far easier to satisfy than
+                                 # Chevreuse's whole-team element lock
 
 SURVIVAL_OFFENSE_FLOOR = 0.30   # min offense credit on a survival check -- zero DPS means
                                  # nothing dies, so the enemy pressure never lets up
@@ -252,7 +292,8 @@ def char_offense(c: Character) -> float:
     cons_f = _constellation_multiplier(c)
     rarity_f = RARITY_OFFENSE_MULT.get(c.rarity, 1.0)
     base = 10.0 * ROLE_OFFENSE_WEIGHT[c.role]
-    out = base * level_f * talent_f * c.weapon_quality * artifact_f * crit_f * cons_f * rarity_f
+    out = (base * level_f * talent_f * c.weapon_quality * artifact_f * crit_f
+           * cons_f * rarity_f * c.kit_quality)
     if not c.er_ok:
         out *= ER_FAIL_OFFENSE_MULT
     _OFFENSE_CACHE[id(c)] = (c, out)
@@ -267,7 +308,12 @@ def char_sustain(c: Character) -> float:
     level_f = c.level / 90.0
     talent_f = c.talent_avg / 10.0
     artifact_f = 0.5 + 0.5 * c.build_rv               # sustain is less build-sensitive
-    out = 4.0 * ROLE_SUSTAIN_WEIGHT[c.role] * level_f * talent_f * artifact_f
+    # kit_quality applies to BOTH channels, unlike rarity/constellation
+    # (Invariant 9, offense-only). A kit can be dated at healing just as it can
+    # at damage, and a healer's ROLE_OFFENSE_WEIGHT of 0.05 means an
+    # offense-only version would have had almost no way to say so.
+    out = (4.0 * ROLE_SUSTAIN_WEIGHT[c.role] * level_f * talent_f * artifact_f
+           * c.kit_quality)
     _SUSTAIN_CACHE[id(c)] = (c, out)
     return out
 
@@ -420,6 +466,20 @@ def team_scores(team: tuple[Character, ...], opponent: Opponent, cfg: SimConfig,
         else:
             note(lambda: f"{citlali_members[0].name} reaction-gated shred: NOT satisfied "
                 f"(no Freeze/Melt in {sorted(have)}) -- no bonus")
+
+    # Hexerei: Secret Rite -- a team-composition gate, not a per-character buff
+    # (see HEXEREI_TAG above). Sits here alongside the other named kit rules
+    # rather than inside the reaction tiers, because it is not a reaction: it
+    # keys off who is on the team, not off which elements are present.
+    hexerei_members = [c for c in team if HEXEREI_TAG in c.tags]
+    if len(hexerei_members) >= HEXEREI_MIN_MEMBERS:
+        offense *= 1.0 + HEXEREI_PAIR_BONUS
+        note(lambda: f"Hexerei: Secret Rite active "
+            f"({sorted(c.name for c in hexerei_members)}): "
+            f"x{1.0 + HEXEREI_PAIR_BONUS} -> offense={offense:.2f}")
+    elif hexerei_members:
+        note(lambda: f"Hexerei: only {hexerei_members[0].name} on the team; the "
+            f"rite needs {HEXEREI_MIN_MEMBERS}+ -- no bonus")
 
     # elemental resonance (2+ of the same element)
     res = _resonance(elements)

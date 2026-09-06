@@ -1,0 +1,144 @@
+/* Character editor. Loaded AFTER season_editor.css, which is the shared design
+   system (palette, buttons, inputs, cards, footer, toast). Only what this
+   editor adds lives here: a wide sortable table, the detail/derivation split,
+   and the import diff. */
+
+/* The roster table wants the width; the sidebar is a short list of views. */
+.layout-chars { grid-template-columns: 210px 1fr; }
+
+/* ------------------------------------------------------------ overview */
+
+.table-tools {
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap; margin-bottom: 14px;
+}
+.table-tools .input { width: auto; }
+.search { min-width: 220px; }
+
+.rtable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.rtable th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--panel); color: var(--dim);
+  font: 10.5px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase;
+  text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line);
+  cursor: pointer; white-space: nowrap; user-select: none;
+}
+.rtable th:hover { color: var(--text); }
+.rtable th.sorted { color: var(--gold); }
+.rtable th .arrow { color: var(--gold); font-size: 9px; }
+.rtable td {
+  padding: 7px 8px; border-bottom: 1px solid var(--line-soft);
+  white-space: nowrap; color: var(--muted);
+}
+.rtable td.num { font-family: var(--mono); text-align: right; }
+.rtable tbody tr { cursor: pointer; }
+.rtable tbody tr:hover { background: var(--panel-2); }
+.rtable td.nm { color: var(--text); font-weight: 500; }
+.rtable tr.unowned td { opacity: .45; }
+.rtable tr.ineligible td.nm { color: var(--muted); }
+
+.el {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  margin-right: 7px; vertical-align: 1px;
+}
+.el-hydro { background: #4cc2ff; }  .el-electro { background: #b98cf0; }
+.el-cryo { background: #8fe3ef; }   .el-pyro { background: #f2896b; }
+.el-dendro { background: #86cf5a; } .el-anemo { background: #63d3b6; }
+.el-geo { background: #e0b45c; }
+
+.pip {
+  display: inline-block; padding: 1px 5px; border-radius: 4px; margin-left: 5px;
+  font: 10px/1.5 var(--sans); border: 1px solid var(--line);
+}
+.pip-open { color: var(--gold); border-color: var(--gold-dim); }
+.pip-guest { color: var(--blue); border-color: #3f5f9e; }
+.pip-trial { color: var(--muted); }
+.pip-bad { color: var(--bad); border-color: #7d3b4b; }
+.pip-warn { color: var(--warn); border-color: #6b5330; }
+
+.bar { position: relative; display: block; height: 3px; background: var(--line-soft);
+       border-radius: 2px; margin-top: 3px; }
+.bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px;
+           background: var(--gold-dim); }
+
+/* ------------------------------------------------------- detail + derived */
+
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+.detail-form { min-width: 0; }
+.detail-derived { position: sticky; top: 0; }
+@media (max-width: 1240px) {
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-derived { position: static; }
+}
+
+.field-wide { margin-top: 11px; }
+.checks { margin-top: 11px; }
+.sub-h { margin: 16px 0 8px; font-size: 12px; color: var(--dim);
+         letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.sub-card > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.sub-card > summary::-webkit-details-marker { display: none; }
+.sub-card > summary::before { content: "\25b8  "; color: var(--dim); }
+.sub-card[open] > summary::before { content: "\25be  "; }
+
+.art {
+  border: 1px solid var(--line-soft); border-radius: 8px;
+  padding: 10px 11px; margin-bottom: 9px; background: #171a21;
+}
+.art-head { display: flex; gap: 9px; align-items: flex-end; }
+.art-head .field { flex: 1 1 auto; }
+.art-subs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 9px; }
+.art-sub { display: flex; gap: 5px; }
+.art-sub select { flex: 1 1 auto; min-width: 0; }
+.art-sub input { width: 68px; }
+.rv { font: 10.5px/1.5 var(--mono); color: var(--dim); }
+
+/* The derivation panel. This is the point of the whole editor: the five fields
+   the simulator consumes, and every step that produced them. */
+.derived-card {
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+  padding: 14px 15px; margin-bottom: 14px;
+}
+.derived-card h3 { margin: 0 0 10px; font-size: 13px; color: var(--text); }
+.fivegrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+.five { border: 1px solid var(--line-soft); border-radius: 7px; padding: 7px 9px; }
+.five .k { font: 10px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.five .v { font: 15px/1.2 var(--mono); color: var(--text); margin-top: 2px; }
+.five.bad { border-color: #7d3b4b; }
+.five.bad .v { color: var(--bad); }
+.five.warn { border-color: #6b5330; }
+.five.warn .v { color: var(--warn); }
+/* Why a value is what it is, when it is NOT a derived measurement. Sits on the
+   value itself so the roster overview and the detail view cannot disagree about
+   whether a number was earned -- see build_roster.FIELD_SOURCES. */
+.five .srcnote { font: 10px/1.35 var(--sans); color: var(--dim); margin-top: 3px; }
+.five.warn .srcnote { color: var(--warn); }
+.five.bad .srcnote { color: var(--bad); }
+
+.terms { width: 100%; border-collapse: collapse; font: 11.5px/1.5 var(--mono); }
+.terms td { padding: 3px 0; vertical-align: top; }
+.terms td.tk { color: var(--muted); padding-right: 8px; white-space: nowrap; }
+.terms td.tv { color: var(--text); text-align: right; width: 66px; }
+.terms tr.total td { border-top: 1px solid var(--line); padding-top: 6px; color: var(--gold); }
+.terms tr.dulls td.tv { color: var(--dim); }
+.why { font: 10.5px/1.45 var(--sans); color: var(--dim); padding: 0 0 6px 0; }
+
+.explain { font: 11px/1.6 var(--mono); color: var(--muted); white-space: pre-wrap;
+           margin: 0; max-height: 320px; overflow-y: auto; }
+.mismatch { border-color: var(--bad); }
+
+/* ---------------------------------------------------------------- import */
+
+.own-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0 16px; }
+.own-table th, .own-table td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.own-table th { color: var(--dim); font: 10.5px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; }
+.own-go { color: var(--good); } .own-suspect { color: var(--warn); } .own-user { color: var(--blue); }
+
+.diff-row { border: 1px solid var(--line-soft); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; }
+.diff-name { font-weight: 600; color: var(--text); font-size: 13px; }
+.diff-change { display: grid; grid-template-columns: 96px 1fr; gap: 8px; margin-top: 6px; font-size: 11.5px; }
+.diff-change .g { color: var(--dim); font-family: var(--mono); }
+.diff-b { color: var(--bad); font-family: var(--mono); }
+.diff-a { color: var(--good); font-family: var(--mono); }
+.diff-note { color: var(--warn); font-size: 11px; margin-top: 3px; }
+
+.saved-diff { max-height: 300px; overflow-y: auto; }

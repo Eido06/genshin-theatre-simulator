@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Season editor &middot; Imaginarium Theatre</title>
+  <link rel="stylesheet" href="season_editor.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">IT</span>
+    <div>
+      <div class="brand-title">Season editor</div>
+      <div class="brand-sub" id="filePath">data/season.json</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge" id="dirtyBadge" hidden>unsaved changes</span>
+    <span class="badge badge-muted" id="rosterBadge">roster &hellip;</span>
+    <button class="btn" id="reloadBtn" title="Discard edits and re-read the file">Reload</button>
+    <button class="btn btn-primary" id="saveBtn">Save</button>
+    <button class="btn" id="closeBtn">Close</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="pane" id="pane"></main>
+</div>
+
+<footer class="footer" id="footer">
+  <button class="footer-toggle" id="footerToggle">
+    <span id="footerSummary">checking &hellip;</span>
+    <span class="chev">&#9662;</span>
+  </button>
+  <div class="footer-body" id="footerBody"></div>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- ------------------------------------------------------------------ -->
+<!-- Templates. Kept as <template> rather than JS string soup so the      -->
+<!-- markup stays readable and editable on its own.                       -->
+<!-- ------------------------------------------------------------------ -->
+
+<template id="tpl-opponent">
+  <section class="card opponent">
+    <div class="card-head">
+      <input class="input input-title" data-f="name" placeholder="Opponent name">
+      <label class="weight">pool weight
+        <input class="input input-num" data-f="weight" type="number" step="0.05" min="0.01">
+      </label>
+      <button class="btn btn-ghost btn-danger" data-act="remove" title="Remove this opponent">&times;</button>
+    </div>
+
+    <div class="grid-4">
+      <label class="field">enemy level
+        <input class="input" data-f="enemy_level" type="number" step="1" min="1">
+      </label>
+      <label class="field">total HP <em>(millions, whole wave)</em>
+        <input class="input" data-f="total_hp" type="number" step="0.1" min="0">
+      </label>
+      <label class="field">enemy count
+        <input class="input" data-f="enemy_count" type="number" step="1" min="1">
+      </label>
+      <label class="field">objective
+        <select class="input" data-f="objective"></select>
+      </label>
+    </div>
+
+    <div class="derived" data-slot="derived"></div>
+
+    <details class="sub">
+      <summary>Reactions &mdash; what this fight needs</summary>
+      <div data-slot="reactions"></div>
+    </details>
+
+    <details class="sub">
+      <summary>Other tags</summary>
+      <div class="tagwrap" data-slot="tags"></div>
+    </details>
+  </section>
+</template>
+
+<script src="season_editor.js"></script>
+</body>
+</html>

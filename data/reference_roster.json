@@ -1,0 +1,39 @@
+{
+  "_comment": "FROZEN REFERENCE ROSTER -- do not edit to reflect the live account. Copied byte-for-byte from data/roster.json on 2026-09-06. Paired with data/reference_season.json for the same reason (CLAUDE.md Invariant 6): once tools/build_roster.py can regenerate data/roster.json in one command, an anchor bound to the live roster would report a roster change as a model regression -- e.g. a roster with no lunar_charge converter fails the whale anchor on the reference season's act 3.",
+  "characters": [
+  {"name": "Yelan", "element": "hydro", "role": "subdps", "level": 90, "talent_avg": 8.0, "weapon_quality": 0.7, "build_rv": 1.1, "crit_value": 2.0, "tags": ["off_field", "ranged"], "is_opening": true},
+  {"name": "Aino", "element": "hydro", "role": "subdps", "rarity": 4, "level": 90, "talent_avg": 8.0, "weapon_quality": 1.0, "build_rv": 0.85, "tags": ["off_field", "lunar_charge_enabler"], "is_opening": true},
+  {"name": "Flins", "element": "electro", "role": "dps", "level": 90, "talent_avg": 8.0, "weapon_quality": 0.9, "build_rv": 1.0, "crit_value": 1.95, "tags": ["on_field", "aoe", "lunar_charge"], "is_opening": true},
+  {"name": "Ororon", "element": "electro", "role": "support", "rarity": 4, "level": 90, "talent_avg": 8.0, "weapon_quality": 0.7, "build_rv": 0.65, "tags": ["off_field", "ranged"], "is_opening": true},
+  {"name": "Skirk", "element": "cryo", "role": "dps", "level": 90, "talent_avg": 8.0, "weapon_quality": 0.9, "build_rv": 1.15, "crit_value": 2.1, "tags": ["on_field", "aoe", "single_target", "needs_healer"], "is_opening": true},
+  {"name": "Layla", "element": "cryo", "role": "shielder", "rarity": 4, "level": 90, "talent_avg": 8.0, "weapon_quality": 0.6, "build_rv": 0.6, "tags": ["off_field"], "is_opening": true},
+
+  {"name": "Ineffa", "element": "electro", "role": "subdps", "level": 90, "talent_avg": 8.0, "weapon_quality": 0.9, "build_rv": 0.8, "crit_value": 1.65, "tags": ["off_field", "lunar_charge"]},
+
+  {"name": "Arlecchino", "element": "pyro", "role": "dps", "level": 90, "talent_avg": 10.0, "constellation": 2, "weapon_quality": 1.0, "build_rv": 1.2, "crit_value": 1.82, "tags": ["on_field", "single_target", "aoe", "self_heal"], "is_special_guest": true},
+  {"name": "Chevreuse", "element": "pyro", "role": "support", "rarity": 4, "level": 90, "talent_avg": 10.0, "weapon_quality": 1.0, "build_rv": 1.0, "tags": ["off_field"], "buff_elements": ["pyro", "electro"], "is_special_guest": true},
+  {"name": "Kazuha", "element": "anemo", "role": "support", "level": 90, "talent_avg": 9.5, "weapon_quality": 0.9, "build_rv": 0.9, "tags": ["off_field"], "is_special_guest": true},
+  {"name": "Tighnari", "element": "dendro", "role": "dps", "level": 90, "talent_avg": 9.3, "weapon_quality": 0.9, "build_rv": 0.95, "crit_value": 0.98, "tags": ["on_field", "ranged"], "is_special_guest": true},
+
+  {"name": "Neuvillette", "element": "hydro", "role": "dps", "level": 70, "talent_avg": 6.0, "weapon_quality": 0.9, "build_rv": 0.6, "crit_value": 0.31, "tags": ["on_field", "aoe", "ranged"]},
+  {"name": "Furina", "element": "hydro", "role": "subdps", "level": 90, "talent_avg": 7.5, "weapon_quality": 0.8, "build_rv": 0.7, "tags": ["off_field"]},
+  {"name": "Sandrone", "element": "cryo", "role": "dps", "level": 90, "talent_avg": 8.0, "weapon_quality": 1, "build_rv": 1.4, "crit_value": 1.6, "tags": ["on_field", "ranged", "needs_healer"]},
+  {"name": "Kuki Shinobu", "element": "electro", "role": "healer", "rarity": 4, "level": 90, "talent_avg": 10.0, "weapon_quality": 1, "build_rv": 1, "tags": ["off_field"]},
+
+  {"name": "Xingqiu", "element": "hydro", "role": "subdps", "rarity": 4, "level": 80, "talent_avg": 9.0, "constellation": 6, "weapon_quality": 0.9, "build_rv": 0.9, "tags": ["off_field"]},
+  {"name": "Barbara", "element": "hydro", "role": "healer", "rarity": 4, "level": 70, "talent_avg": 4.0, "constellation": 6, "weapon_quality": 0.8, "build_rv": 0.8, "tags": ["off_field", "ranged"]},
+  {"name": "Mona", "element": "hydro", "role": "subdps", "level": 90, "talent_avg": 7.0, "weapon_quality": 0.7, "build_rv": 0.75, "main_stat_weight": 0.7, "tags": ["off_field", "ranged"]},
+  {"name": "Columbina", "element": "hydro", "role": "subdps", "level": 90, "talent_avg": 8.0, "weapon_quality": 0.9, "build_rv": 0.95, "tags": ["off_field", "ranged", "lunar_charge_enabler"]},
+
+  {"name": "Dahlia", "element": "hydro", "role": "support", "rarity": 4, "level": 70, "talent_avg": 1.0, "weapon_quality": 0.3, "build_rv": 0.3, "tags": ["off_field"]},
+  {"name": "Ganyu", "element": "cryo", "role": "dps", "level": 90, "talent_avg": 6.7, "weapon_quality": 0.9, "build_rv": 0.9, "crit_value": 1.3, "tags": ["on_field", "ranged", "aoe"]},
+  {"name": "Rosaria", "element": "cryo", "role": "subdps", "rarity": 4, "level": 70, "talent_avg": 3.0, "constellation": 6, "weapon_quality": 0.7, "build_rv": 0.8, "tags": ["off_field"]},
+  {"name": "Diona", "element": "cryo", "role": "shielder", "rarity": 4, "level": 60, "talent_avg": 4, "weapon_quality": 0.6, "build_rv": 0.6, "tags": ["off_field", "ranged"]},
+  {"name": "Citlali", "element": "cryo", "role": "support", "level": 90, "talent_avg": 7.5, "weapon_quality": 0.8, "build_rv": 0.85, "tags": ["off_field", "cryo_res_shred"]},
+  {"name": "Qiqi", "element": "cryo", "role": "healer", "level": 70, "talent_avg": 7.5, "weapon_quality": 0.9, "build_rv": 1.0, "crit_value": 1.9, "tags": ["off_field"]},
+
+  {"name": "Yae Miko", "element": "electro", "role": "subdps", "level": 90, "talent_avg": 10.0, "constellation": 1, "weapon_quality": 0.9, "build_rv": 0.95, "crit_value": 1.15, "tags": ["off_field", "ranged"]},
+  {"name": "Fischl", "element": "electro", "role": "subdps", "rarity": 4, "level": 80, "talent_avg": 9.5, "constellation": 6, "weapon_quality": 1.0, "build_rv": 0.95, "tags": ["off_field", "battery", "ranged"]},
+  {"name": "Clorinde", "element": "electro", "role": "dps", "level": 90, "talent_avg": 9.0, "weapon_quality": 0.9, "build_rv": 1.05, "crit_value": 1.65, "tags": ["on_field", "single_target", "lunar_charge"]},
+  {"name": "Beidou", "element": "electro", "role": "subdps", "rarity": 4, "level": 60, "talent_avg": 4.0, "weapon_quality": 0.6, "build_rv": 0.7, "tags": ["off_field", "aoe"]}]
+}

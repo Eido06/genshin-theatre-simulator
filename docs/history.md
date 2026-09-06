@@ -27,6 +27,579 @@ originally recorded.
 
 ## Session log
 
+### 2026-09-06 — Task I: the character editor, and a lossy round trip it found first
+
+The second editor behind the launcher (`python main.py` → 2), over
+`data/characters.json`, plus the one behaviour the user actually asked for:
+**strength is computed when editing finishes, not during the simulation.**
+Saving writes `characters.json`, then re-reads it off disk and runs the real
+`tools/build_roster.py` pipeline to regenerate `data/roster.json`, and reports
+which derived fields moved.
+
+Task H's stack was reused wholesale, as instructed: `ui/webserver.py` is
+editor-agnostic (hand it a static dir and a routes dict), the front end links
+`season_editor.css` as the shared design system and adds only what a wide table
+and a derivation panel need, and every rule lives in a server-free
+`ui/character_schema.py` mirroring `season_schema.py` — plain functions over
+plain dicts, testable without a browser.
+
+**A lossy round trip, found before writing any UI.** `OwnedCharacter.from_json`
+stripped every `"_"`-prefixed key on load and had no way to emit one again. Six
+characters in the real file carry a `_comment` recording *why* their
+`kit_quality` or `archetype` is what it is — precisely the judgement the
+calculator cannot re-derive — and the first save from an editor would have
+deleted all six silently. Fixed with an `extra` dict on `OwnedCharacter`,
+emitted before the known keys (which is where they sit in the real file, so the
+round trip is byte-stable, not merely semantic). Generalise: **an editor's first
+job is to prove it can open and re-save a file without changing it; check that
+before building anything on top.**
+
+**Three views.**
+
+1. *Roster overview* — a sortable table of all 35 characters: element, rarity,
+   role, archetype, level, constellation, then the five fields the simulator
+   consumes (`build_rv`, `main_stat_weight`, `set_quality`, `crit_value`,
+   `er_ok`) with inline bars against their real ranges, plus `char_offense` and
+   `char_sustain`. Every number is computed by the calculator per request, not
+   read from `roster.json`, so the table cannot show a stale value. Filters for
+   eligible-only and flagged-only; `er_ok: FALSE` renders red, since it halves
+   output flat.
+2. *Character detail* — every field, split into identity / investment / base
+   strength (the judgement calls) / artifacts / tags and unlocks, with the
+   `unconverted` block shown read-only and labelled as in-use or superseded. A
+   sticky panel recomputes on every keystroke and shows the five fields, then
+   `char_offense` and `char_sustain` as an ordered list of factors, then the
+   stat totals (CR/CD/ER, weighted rolls, benchmark, raw pre-clip `build_rv`),
+   then `strength.derive`'s own step-by-step `explain` log.
+3. *Import* — paste a GOOD export (or a path), see the ownership table and a
+   per-character, per-group diff, tick what to apply. Nothing reaches disk until
+   the user saves.
+
+**The decomposition is checked, not trusted.** `char_offense` has no `explain`
+hook and `engine.py` was out of scope, so the factor list is assembled from
+engine's own constants and `_constellation_multiplier` — and then the product is
+compared against `engine.char_offense`/`char_sustain` on every request. A drift
+renders as a loud "the editor and the fight model have drifted apart" banner
+rather than as a plausible wrong number, and
+`test_anchors.character_editor_derive_matches_engine_ok` pins it over every real
+character in both seasons plus five synthetic corners (failed ER breakpoint,
+4-star C6, 5-star C6, healer, low-level shielder).
+
+**The GO merge, and a deliberate disagreement with the task brief.** Task I lists
+level, constellation, talents and weapon as GO-owned. Task G had established
+against the real export that GO's character block is bulk-defaulted — 48 of 51
+characters on starter white weapons, talents uniformly 9/9/9, levels uniformly
+90, constellations uniformly 0, against a hand roster with Diona 60, Xingqiu C6,
+Fischl C6 — which is why `tools/import_good.py` refuses to touch it. Rather than
+pick one rule, the merge is an explicit per-group ownership table
+(`character_schema.IMPORT_OWNERSHIP`) rendered verbatim in the UI: artifacts are
+GO-owned and on by default; level/constellation/talents/weapon are offered per
+character but default OFF with the reason attached; the user-owned set is never
+written by any code path at any setting. `weapon_quality` survives even a
+full-opt-in import because the weapon group updates name/refinement/level in
+place instead of replacing the object. Accepting the talents group also clears
+`talent_avg_override`, since leaving both would keep silently using the migrated
+fractional average.
+
+**First real regeneration of `roster.json`: zero derived-field changes.** Which
+is the correct result — the calculator is unchanged and `characters.json` was
+not edited — and it is the round-trip acceptance criterion holding. The only
+byte that moved was the generated-file header, deliberately strengthened to
+"GENERATED FILE — DO NOT EDIT BY HAND", naming both the tool and the editor as
+its sources.
+
+**Save order matters and is load-bearing.** Back up both files (byte copies),
+write `characters.json` atomically, re-read it *from disk*, run the calculator,
+write `roster.json` atomically. Never the other order and never from the
+in-memory document: what lands in `roster.json` is then provably derived from
+what landed in `characters.json`, and there is no code path by which the editor
+could write a roster entry itself. `ui/filesave.py` now holds the backup and
+atomic-write primitives, shared with the season editor rather than copied
+(the byte-copy lesson from Task H lives there as a comment, in one place).
+
+**Validation as implemented** (errors block a save, warnings never do — this is
+the user's own account data): everything `tools/validate_characters.py` already
+checked, plus roster size against both `min_cast` and `max_cast`, per-element
+coverage against the season's three, opening-cast ownership with the trial-build
+reminder, tags gone inert this season (via a `TAG_SEASON_REQUIREMENTS` table now
+shared with the season editor, so the two cannot reach different conclusions),
+globally inert tags on eligible characters, `needs_healer` with no eligible
+healer, a raw `build_rv` outside the 0.3–1.3 clip flagged as *probably the wrong
+archetype*, partial artifact sets, and a hand-written `hexerei` tag with the
+unlock unticked — which would fire the team gate on an account that has not done
+the quest.
+
+**Live-data reading from the first run.** 24 warnings, 0 errors: 25 eligible
+against `min_cast` 28, only 3 eligible dendro characters, three Opening
+Characters flagged `is_trial`, nine characters with no `preferred_sets` (so
+`set_quality` can only score the off-set floor), several partial artifact sets,
+and five inert tags (`aoe`, `single_target`, `battery`) on eligible characters.
+None of that is new information — all of it was already true and previously only
+visible by running `python -m tools.build_roster` and reading the console.
+
+### 2026-09-06 — Season 27 data entry, and two editor bugs it exposed
+
+Updated `data/season.json` from the wiki's 2026-09-01 season page, rebuilt
+`data/roster.json`, and fixed two real bugs in the day-old season editor that
+this — its first real use — turned up.
+
+**The season.** Season 27, Version 7.0, 2026-09-01 to 2026-10-01. Elements move
+from hydro/electro/**cryo** to hydro/electro/**dendro**, which is the largest
+change: the three Brilliant Blessing reactions become Electro-Charged/
+Lunar-Charged, Bloom and Aggravate/Spread. Levels, lineups, enemy counts,
+objectives and the stated per-act "Advantages" all came from the page.
+`total_hp` did not — the game still publishes nothing in this sim's units
+(summed wave HP in millions), so those were carried across from the season-26
+curve at the matching level. That is a like-for-like mapping rather than a
+fresh guess: season 27's level curve (85/85/90/90/90/92/92/95/95/100) is
+identical to season 26's act for act.
+
+Tag judgement calls worth remembering, since each is a place the wiki says
+something the engine can only partly express:
+
+- **Act 8 (Pipilpan Idol) got `wants_electro_charged`, the SOFT tag, not
+  `wants_lunar_charged`.** The page says "Electro-Charged reactions have an
+  advantage" and the hat mechanic explicitly accepts Electro-Charged *or*
+  Lunar-Charged. Plain Electro-Charged genuinely works, so the hard gate would
+  have been wrong — this is exactly the two-level distinction the editor's
+  reaction control exists to keep straight.
+- **Act 7's "Survival Pressure" got `heavy_pressure`, not `hp_drain`**, despite
+  the wiki using the same "continuously lose small amounts of HP" wording as
+  Arcana I's Concealed Corruption. `hp_drain` is the near-unwinnable arcana gate
+  (`HP_DRAIN_NO_SUSTAIN_MULT` = 0.03) and would have cratered a regular act.
+  Arcana I keeps `hp_drain`.
+- **Act 6 (Emperor of Fire and Iron) got `shielded_pyro`**: "Hydro characters
+  have an advantage" plus Pyro-aligned horns to strip with reactions is exactly
+  what that tag models.
+- **Act 10 (Radiant Moonfly) gained `heavy_pressure`** where season 26's act 10
+  had none, because the Radiant Cocoon is escaped by healing to full. Measured
+  cost on the best-case preview: 58.0% with it, 63.9% without — small next to
+  the roster effect below, and the wiki text supports it.
+- **Arcana II uses `aerial` for its "Ranged has an advantage."** A Vishap is not
+  aerial; `aerial` is simply the only ranged-member check the engine has, so the
+  tag is used for its EFFECT and against its name. Flagged as reversible.
+
+Three stated advantages have **no expressible tag at all** and are recorded
+nowhere: act 3's Catalyze/Activation mechanic (electro+dendro — the
+`wants_stellar_conduct`-shaped gap, now biting a boss rather than a theoretical
+one), act 9's "Melee has an advantage", and per-element advantages generally.
+
+**The roster.** Dropping cryo takes the eligible cast from 29 to 19, against
+`min_cast` 28. Four of six Opening Characters and three of four Special Guests
+were not on the account (the wiki's "Shinobu" is the account's "Kuki Shinobu" —
+a name-key mismatch, not a missing character). `tools/build_roster.py` refused
+with six errors, correctly, so nothing was written. Cyno, Lauma, Kaveh, Odette,
+Nicole and Sucrose were then added to `data/characters.json` as trial copies
+(`owned: true, is_trial: true` — `season_eligible` gates on `owned`), with
+element/rarity/weapon type read off the wiki's character cards and everything
+else a deliberately conservative placeholder carrying a `_comment` saying so.
+Roster is now 25, still under `min_cast`, so the static Blessing Level component
+is 0.
+
+Measured at N=300, greedy, the same shape as the live-season report: **14.3%,
+averaging 9.00/10 acts cleared** — against season 26's 87.3% on the same
+account. The failure histogram is about as lopsided as this project produces --
+at N=150, **124 of 131 failures (95%) are at act 10**, with acts 6-9 accounting
+for 7 between them -- and the best-case preview (all fieldable, no boons) puts
+Radiant Moonfly at 58%. That is a roster story, not a
+difficulty story: the account's invested units were largely cryo (Skirk, Ganyu,
+Citlali, Qiqi, Layla, Rosaria, Diona), and six of the twenty-five are now
+placeholder trials.
+
+---
+
+**Bug 1: the editor silently discarded five of six names in a cast list.**
+Found by forensics on `data/backups/`, not by a test. A backup written during
+the user's own first hand-edit contained season 26 with *only* "Kaveh" and
+"Sucrose" spliced into the ends of the two name lists — the signature of every
+field except the last being thrown away.
+
+`nameListCard` took the array **by value** and captured it at render time, while
+its `commit` callback *replaced* `state.season.opening_characters` with a new
+array. So the captured `list` went stale the instant any field was edited, and
+every input rebuilt from that same stale snapshot with only its own index
+changed. Typing a full six-name cast saved one name. It also filtered empty
+entries on every keystroke, which re-indexed the remaining inputs mid-edit, so
+clearing a field to retype it re-pointed everything after it.
+
+Fixed by taking a `read()` **function** instead of an array, so each commit
+builds on the previous one, and by stripping empties once at save time instead
+of per keystroke. **Generalise this: any editor control whose commit replaces a
+container rather than mutating it must re-read that container at commit time.**
+A scratchpad node regression test drives the real `nameListCard` through a stub
+DOM and reproduces the exact corruption (`["A","B","C","D","E","Kaveh"]`)
+against the old code.
+
+**Bug 2: backups were not byte-identical.** `save()` copied via
+`read_text`/`write_text`, and Windows text mode rewrote every `\n` as `\r\n`, so
+a backup of a 5,105-byte LF file came back 5,161 bytes — one byte per line
+larger than the thing it was backing up. Now a `read_bytes`/`write_bytes` copy.
+`season_editor_roundtrip_ok` had *checked* this and passed, because it compared
+`read_text()` on both sides and Windows translated the CRLF straight back; the
+check now compares bytes. **Generalise this: verify a byte copy by comparing
+bytes, never decoded text.**
+
+---
+
+### 2026-09-06 — Task H: launcher menu and season editor
+
+`python main.py` with no arguments now shows a three-option menu -- 1) edit
+season, 2) edit characters, 3) run simulation, with run as the default so a bare
+Enter still reaches it in one keystroke. The numbering follows the task spec
+rather than putting the default first, deliberately: someone who read the task
+and typed "1" expecting the season editor would otherwise have kicked off a
+1000-run batch. With arguments it behaves exactly as before. The
+season editor is a local browser UI over `data/season.json`. The character
+editor is task I and is stubbed with a message pointing at
+`tools/build_roster.py` and `docs/strength_model.md`.
+
+**Two decisions were made before writing any code, because the task asked for
+both to be reported first.**
+
+**1. Stdlib `http.server`, not Flask.** The task recommended a local web UI and
+suggested Flask or FastAPI; the web-UI half of that is right and was kept (real
+CSS, native paste handling, one browser tab, localhost-only). The dependency
+half was not. This project has *zero* third-party dependencies — every module
+plus everything in `tools/` is pure stdlib — so adding Flask means a fresh
+checkout fails with `ImportError` on `python main.py` before it can show a menu
+the user may never open, and neither Flask nor FastAPI was installed on this
+machine. What Flask would buy at this scale is routing sugar over six JSON
+endpoints, which is the ~60 lines in `ui/webserver.py`. The task's own argument
+against a front-end build step ("would rot the moment it isn't touched for six
+months") applies to a pinned runtime dependency too. Nothing about the UX
+changed as a result.
+
+**2. The Lunar-Charged gate stays special-cased. Export the fact, not the
+mechanism.** The task asked whether to generalise `HARD_GATE_TAGS` into
+"requires reaction R as actually active" or keep special-casing, and to report
+the choice before implementing.
+
+Generalising would be an abstraction over N=1. Lunar-Charged is the only
+reaction in this model with an activation condition beyond element presence —
+every other entry in `HARD_GATE_TAGS` and `STRONG_REACTION_PAIRS` is genuinely
+presence-only, so the "second example" that would tell you what shape the
+abstraction should have does not exist yet. (The plausible future one is
+Lunar-Bloom, hydro+dendro; if a season lands with it, that is the point to
+revisit.) It also means touching `team_scores` as a side effect of building a
+UI, which the task itself flagged as the thing not to do.
+
+What the duplication actually cost was small and non-structural: `policies.py`
+re-listed the exception inline as `or t == "wants_lunar_charged"` when
+collecting upcoming hard gates for `_team_cost`'s scarcity premium, and the
+editor's tag vocabulary would have been a third place. So `engine.py` gained
+two descriptive constants — `ACTIVATION_GATE_TAGS` and `ALL_HARD_GATE_TAGS` —
+that name existing behaviour and change none of it, and `policies.py` now reads
+the shared set. `team_scores` is untouched. Adding a genuinely new hard gate
+still means editing `team_scores`; adding a name to those constants alone does
+nothing, and the comment above them says so.
+
+**Where the editor's rules live, and why.** All of them are in
+`ui/season_schema.py`, which is server-free: plain functions over plain dicts.
+That is what lets `test_anchors.py` check the editor's claims without a browser
+or a running server. `ui/season_editor.py` is only wiring; `ui/webserver.py` is
+only transport.
+
+The load-bearing constraint is that the editor **never reimplements engine
+math**. Derived difficulty goes straight to `engine.act_requirements`; the
+roster preview goes through `ScoreCache` and `GreedyTeamPolicy.rank`. This is
+not a style preference — the whole point of the live preview is to give
+`enemy_level`/`total_hp` a calibration feedback loop they have never had, and a
+second copy of the DEF formula in the UI layer would have the user
+hand-calibrating against a number no simulation consumes. It would also look
+completely correct while doing it, which is why it is pinned by an anchor
+(`season_editor_derive_matches_engine_ok`) rather than by a comment.
+
+**Three cheap anchors were added, all guarding the same failure mode: the
+editor quietly telling the user something the simulator does not do.**
+
+- `season_editor_derive_matches_engine_ok` — the shown difficulty must equal
+  `act_requirements` bit for bit, over every opponent and arcana in both
+  seasons plus synthetic corners for each branch (grouped / heavy_pressure /
+  survival objective), and again through the dict-of-strings path a browser
+  form actually posts.
+- `season_editor_tag_catalogue_ok` — checks the tag catalogue against the
+  engine in *both* directions, by adding each tag to a probe opponent and
+  seeing whether any of four synthetic teams' scores or the derived
+  requirements move. A tag the editor offers as live must move a real number,
+  or the user is calibrating a boss with a control that does nothing; a tag the
+  editor labels "recorded but not modelled" must move none, or the UI is
+  telling them to ignore a knob that is silently changing their clear rate. It
+  also asserts the catalogue's hard-gate set equals `ALL_HARD_GATE_TAGS`, so
+  adding a gate to `engine.py` without teaching the editor fails here instead
+  of going missing from the UI.
+- `season_editor_roundtrip_ok` — open, save unchanged, and what `load_season`
+  reads must be semantically identical; the old flat single-enemy act form must
+  still survive the trip; and the backup must exist and match the pre-save
+  bytes. It goes through the real `save()` path, not a bare write.
+
+**That third anchor immediately caught a real bug in its own feature.** The
+writer drops keys whose value equals the loader's default, the same trick
+`tools/build_roster.py` uses to keep `roster.json` terse. The hand-written
+defaults table listed `special_guests: []` — but `Season.special_guests` is a
+*required* dataclass field with no default, so a season with no special guests
+would have been written to disk in a form `load_season` cannot read. The table
+is now derived from the dataclasses themselves (`_droppable_defaults`), so the
+only fields droppable are the ones that genuinely have a default. `save()` also
+re-loads the file it just wrote as a last line of defence.
+
+**Output formatting.** `json.dumps(indent=2)` was tried first and rejected: it
+expands every three-element list onto five lines and grew `season.json` from
+5,105 to 7,069 bytes. The writer is hand-rolled instead and keeps the layout
+the hand-written file already had — one line per opponent, one per arcana,
+inline element arrays — which also makes a diff name the opponent that changed.
+Combined with dropping defaults, a no-op save takes the file from 5,105 to
+4,483 bytes with zero semantic change.
+
+**The paste path reports rather than guesses.** `ui/paste.py` is a tolerant
+line scanner (levels as `Lv. 85`/`Level 90`, counts as `×2`/`2x`, HP labelled
+or as a bare large number), and every line comes back with what was recognised
+and what was left over, rendered as a table before anything is added. The
+important part is what it refuses to do: the wiki publishes per-enemy HP at a
+level, or no HP at all, while `Opponent.total_hp` is the summed wave HP in
+millions — a unit the game has never published, which is exactly why CLAUDE.md
+flags it as a hand-calibrated estimate. So a paste with no HP leaves `total_hp`
+alone and says why, rather than writing a plausible number into the one field
+the whole live preview exists to calibrate. A raw HP figure that *is* found is
+converted and the conversion is stated.
+
+**The reaction control is two-level, and honest about what the engine cannot
+express.** Each reaction row is off / helps / required, mapping to the soft tag
+and the hard tag respectively. Where a half has no engine tag, that button is
+disabled with the reason attached rather than silently writing nothing:
+Electro-Charged has no hard form (the note points at the Lunar-Charged row,
+since they are different reactions here), Lunar-Charged has no soft form, and
+Overload has no soft form. Rows are drawn for every reaction the engine has a
+tag for, not just the season's own three pairings, because a hard gate can
+legitimately name an off-season reaction that only a special guest can produce
+— this season's `requires_overload` on Hiljetta is satisfiable solely because
+Arlecchino and Chevreuse are pyro guests.
+
+Season reaction pairs with *no* engine tag at all are drawn as a disabled row
+with an explanation instead of being omitted. On the current season that is
+Superconduct/Stellar-Conduct: it is one of the three Brilliant Blessing
+reactions, and no act can ask for it, which is CLAUDE.md's existing open
+question about a `wants_stellar_conduct` tag now visible in the UI rather than
+buried in a doc.
+
+**Element changes warn, never block.** Changing the season's elements produces
+a validation pass covering: which three Brilliant Blessing reactions now exist
+(`season_reaction_pairs`); roster characters now off-element and not special
+guests, with the reminder to re-run `build_roster`; opening characters missing
+from the roster or off-element; roster tags that have gone inert
+(`cryo_res_shred` without cryo, `lunar_charge`/`lunar_charge_enabler` without
+hydro+electro); acts requiring a reaction the *eligible* roster cannot field
+(computed against season elements plus special guests, not season elements
+alone, since that distinction is what makes `requires_overload` work this
+season); acts carrying `wants_lunar_charged` when the eligible roster has no
+converter-plus-backup; and whether `apply_blessing_state`'s hydro-electro
+Lunar-Charged exemption is now dead code. Errors block a save; all of the above
+are warnings, because the user changes elements deliberately at the start of a
+season and knows things the validator does not.
+
+**Verification.** The HTTP layer was exercised end to end without a browser
+(static serving, all six endpoints, clean shutdown, and the guards: a
+non-loopback client, a spoofed `Host` header, and `/../models.py` traversal all
+rejected). Browser automation was attempted for screenshots and abandoned: no
+usable Chrome or Edge binary is installed here (the Edge directory holds only
+`pwahelper.exe`) and the default browser is Opera GX, which cripples headless
+mode — `--screenshot` hangs and `--dump-dom` returns its own startpage.
+Installing a browser unasked was not on the table, so there are no screenshots;
+the editor is described in prose instead.
+
+The front-end logic was unit-tested under a stub DOM in node instead
+(scratchpad only, not committed, so the project keeps no node dependency).
+Three passes. **Reaction mapping**: soft and hard mutually exclusive within a
+row, rows not clobbering each other, unrelated tags surviving every transition,
+and — the important one — selecting a level with no engine tag writes *nothing*
+rather than inventing one. **Structure**: reaction tags must never also render
+as plain chips (one fact settable two ways, with no sign they are linked), and
+the derived strip must contain no arithmetic on the requirements, only
+formatting — string literals are stripped before that check so explanatory prose
+naming `total_hp` doesn't trip it, which it did on the first run.
+**End-to-end**: running the real JS functions over the real `season.json` and
+the real reaction rows, all **22 opponents round-trip unchanged** through
+display-then-write, and the editor renders act 3 as "Electro-Charged=helps,
+Lunar-Charged=REQUIRED" and act 6 as "Freeze=REQUIRED, Overloaded=REQUIRED" —
+the motivating example and the or-gate, both correct off real data.
+
+**Not done, deliberately.** No character editor (task I). No change to any
+balance constant, to `team_scores`, or to any anchor threshold. The editor
+writes only `data/season.json` and never the frozen reference files, so
+Invariant 6 is unaffected by anything done here — which was the whole reason
+task G had to land first.
+
+---
+
+### 2026-09-06 — Task G: the character pipeline, and pinning the anchors before it could break them
+
+Foundation for a future season/character editor. No UI. Three things: freeze
+what the anchors measure, build `data/characters.json` plus an offline strength
+calculator, and wire one verified game mechanic (Hexerei) that turned out not
+to fit anywhere else.
+
+**Why the anchors had to be pinned first.** `test_anchors.py` ran the whale /
+scuffed / realistic scenarios against whatever was in `data/season.json` and
+`data/roster.json`. That was fine while both files changed only by slow hand
+edits. The moment `tools/build_roster.py` can regenerate the roster in one
+command — and a season editor can rewrite the season in another — every
+clear-rate anchor silently becomes a measurement of *this season with this
+account* rather than of the model, and Invariant 6 stops holding: there is no
+longer any way to tell a real model regression from "the new season is harder"
+or "I pulled different characters." Frozen byte copies now live in
+`data/reference_season.json` and `data/reference_roster.json`.
+
+The roster was pinned as well as the season, which the task had not asked for.
+Same argument, and it is not hypothetical: the reference season's act 3 has
+`wants_lunar_charged` and act 6 has `requires_freeze`/`requires_overload`, so a
+future account without a `lunar_charge` converter would fail the *whale* anchor
+— a 100%-to-below-98% swing that looks exactly like a model regression and
+isn't one.
+
+`models._strip_comments` was added so a data file can explain itself in the
+file: every loader feeds its dict straight into a dataclass constructor, which
+rejects unknown keys, so before this a JSON file literally could not carry a
+note saying "do not edit me." `load_roster` also learned to accept the wrapped
+`{"_comment": ..., "characters": [...]}` shape alongside the bare list, since a
+JSON array has nowhere to hang a comment key.
+
+**Verification was sequenced so each step had one crisp prediction.** Baseline
+first (N=300, `base_seed=1234`): whale 100.0% / 10.00 acts, realistic 79.0% /
+9.68, scuffed 0.0% / 0.02, scouting z=-0.54 at n_diverged 287/300. Then each
+change was checked against "must be identical" or "may move", one at a time:
+the reference files (identical — byte copies are the same computation, not a
+fresh sample), `kit_quality` at its 1.0 default (identical — which is what
+proves the new field is inert until used), the calculator round-trip
+(identical), and the Hexerei gate with no unlocks ticked (identical). Final
+suite: all four clear-rate anchors and all eight mechanism anchors pass at
+exactly the baseline numbers. Only the GO import is allowed to move anything,
+and it is deliberately not adopted yet.
+
+**`kit_quality` — the one new `Character` field.** Base strength had no honest
+home: every factor in `char_offense` was already spoken for (`weapon_quality`
+is the weapon, `talent_avg` the talents, `build_rv`/`main_stat_weight`/
+`set_quality`/`crit_value` the artifacts, `rarity`/`constellation` Invariant 9).
+Raised it rather than folding it into `weapon_quality`, which would have made
+the round-trip comparison meaningless — old and new would then differ by the
+kit factor *by construction*. Applies to both `char_offense` and
+`char_sustain`, unlike rarity/constellation: a healer's `ROLE_OFFENSE_WEIGHT`
+of 0.05 would otherwise leave no way to say a healing kit is dated. The rarity
+split is the load-bearing part and is documented under Invariant 9.
+
+**What the real GO export contains, and why only artifacts are imported.**
+GOOD v3, `dbVersion` 26, 51 characters / 54 weapons / 434 artifacts. The
+artifacts are real. The rest is bulk-defaulted: 48 of 51 characters hold
+starter white weapons, talents are uniformly 9/9/9, levels uniformly 90,
+constellations uniformly 0 — against a hand roster with Diona 60, Beidou 60,
+Xingqiu 80, Xingqiu C6, Fischl C6, Yae Miko C1. The disagreement runs in
+exactly the "everything is at its default" direction, which is the tell.
+Importing it would have overwritten good hand data with placeholders.
+
+Coverage: 18 of 29 roster characters have full 5-piece sets, 4 are partial, and
+7 are absent from GO entirely — Yelan, Flins, Skirk, Ineffa, Dahlia, Rosaria,
+Citlali. Those are the newest characters and the season-critical ones, so
+**manual entry is a permanent part of this pipeline, not a temporary gap.**
+
+**Two calculator bugs the round-trip comparison caught, which is the entire
+reason for writing it.**
+
+*One benchmark where two were needed.* `build_rv` excludes crit substats
+whenever the character also gets a `crit_value`, to stop crit reaching
+`char_offense` twice (once via `artifact_f`, once via `crit_f`). But excluding
+crit removes roughly half a build's weighted rolls, so the two paths sit on
+different scales — and `role`, not `archetype`, decides which path a character
+takes. Ororon and Qiqi (`atk_support`, crit *included* because they are not
+dps/subdps) measured a 15.25 median weighted-roll total against the same
+benchmark as Aino and Xingqiu (`atk_support`, crit *excluded*) at 7.02. The
+first pair pinned at the 1.3 clip, the second sat near 0.8, and nothing about
+their actual builds differed that much. Split into `BENCHMARK_RV_EXCL_CRIT =
+7.0` and `BENCHMARK_RV_INCL_CRIT = 13.0`, from measured medians of 6.8 and 13.1
+across the 22 real builds. Deliberately uniform across archetypes: with only
+1-3 builds behind most archetypes, per-archetype values would be fitting noise,
+and calibrating until everyone scores 1.0 would erase the signal `build_rv`
+exists to carry.
+
+*A breakpoint boolean guessing on missing input.* The first comparison flipped
+`er_ok` to False for 17 of 22 characters. Not a real finding — most real ER
+comes from the weapon, and the export's weapons are placeholders, so an
+artifact-only total is a floor rather than an estimate. `engine.py` turns
+`er_ok` straight into a flat `ER_FAIL_OFFENSE_MULT`, so 17 confident wrong
+`False`s would have been considerably worse than no answer at all.
+`nonartifact_er` left at its `1.0` default now means *not supplied*: `er_ok`
+declines to derive and the hand value passes through for that one field, while
+the other four still derive from real artifacts. **Generalized into Invariant
+7: a derivation whose inputs are missing should decline, not guess.**
+
+**Four off-scale hand values, found by the same comparison.** Neuvillette's
+`crit_value: 0.31` and Tighnari's `0.98` are below 1.0, which
+`1 + min(CR,1)*CD` cannot produce — its floor is exactly 1.0, so neither was
+ever on that scale. Sandrone's `build_rv: 1.4` sits outside Invariant 7's own
+documented 0.3-1.3 clip. Qiqi carries a `crit_value` on a `healer` role, which
+`char_offense` ignores entirely. All four reported, none changed unilaterally.
+
+**Two of my own archetype assignments were wrong, and the comparison caught
+those too.** Neuvillette scored `main_stat_weight` 0.467 under `crit_dps`
+because his real and correct HP% sands and HP% circlet scored 0.2 each — he
+scales off Max HP. Same story for Columbina. Both moved to `hp_scaler`. This is
+exactly why `archetype` is an explicit per-character field and never derived
+from `role`: role is what a character does for the team, archetype is what
+their artifacts should say, and Furina (`subdps`/`hp_scaler`), Kuki Shinobu
+(`healer`/`em_driver`) and Qiqi (`healer`/`atk_support`) come apart the same
+way.
+
+**Hexerei: Secret Rite.** The user described "Wriothesley's lunar buff" and
+"Sucrose's Hexerei buff" as *season* buffs. Verified against live sources
+before modelling: both are permanent, per-character, account-level unlocks from
+game updates (Witch's Revelation, v6.7, Barbeloth quest at Lv70+; Hexerei,
+v6.2, "Witch's Homework" quest), **not per-season Theatre buffs** — so the
+stale-flag-across-a-season-change problem the task worried about does not
+arise, and no season-scoped storage was needed. But the two are not the same
+shape: Witch's Revelation is always-on once unlocked and folds into
+`kit_quality`, while Hexerei only fires with 2+ Hexerei characters in the same
+party. That is a team-composition gate, structurally the Lunar-Charge
+converter+backup rule, so it went into `engine.team_scores` as
+`HEXEREI_TAG`/`HEXEREI_PAIR_BONUS` alongside the other named kit rules.
+
+`build_roster` emits the tag only when `kit_unlocks.hexerei` is true, so the
+rule is genuinely inert until the quests are done on the account —
+`hexerei_pair_gate_ok` asserts that a lone Hexerei member scores *exactly* the
+same as a non-Hexerei one, not merely less than a pair. Only Fischl and Mona
+are both Hexerei and eligible for a hydro/electro/cryo season, so expect this
+to fire about as rarely as Chevreuse's element lock.
+
+Measured what the gate is actually worth, by tagging Fischl and Mona in a
+throwaway copy (N=300, paired CRN, reference season/roster): clear rate
+79.0% -> 79.3%, avg acts 9.683 -> 9.687, 20 of 300 runs differed at all, and
+the discordant outcomes split 4 lost / 5 gained -- exact two-sided McNemar
+p = 1.000. **Indistinguishable from zero**, which is the expected result rather
+than a disappointing one: both are the same two off-field sub-dps, so the gate
+needs both of them in the same 4-slot team, and `GreedyTeamPolicy` has no
+reason to prefer that pairing. Per this project's own Round-5 lesson, the
+verdict comes from the discordant split, not from the +0.3pt point estimate.
+The mechanism is verified by `hexerei_pair_gate_ok`, not by this batch. Not
+committed to `data/characters.json` either way -- whether those quests are done
+is account state only the user knows.
+
+Left unmodelled and flagged: Qiqi's Witch's Revelation is *team-wide* (+50%
+Superconduct/Stellar-Conduct reaction DMG) and that pair is one of this
+season's three, so it does not fold into a per-character multiplier.
+
+**Roster order was verified, not assumed.** `build_roster` emits characters
+name-sorted, which is not the order the hand-written file used. Checked
+directly (forward vs reversed vs name-sorted, every `RunResult` field including
+`opponent_choices`) before relying on it, and kept as a permanent anchor
+(`roster_order_independent_ok`) — this is the same class of bug
+`parallel_determinism_ok` caught in `team_scores`'s `carry_element` on
+2026-08-09.
+
+**Adoption was deliberately withheld.** `data/roster.json` is still built with
+`--prefer-unconverted`, i.e. the hand values, and the generated file records
+which side it holds in its own `_comment`. The comparison was reported rather
+than adopted, per the task's instruction not to silently pick a side: several
+derived `crit_value`s are large moves (Arlecchino 1.82 -> 2.51 is roughly a 37%
+swing in her `crit_f`), and `nonartifact_crit` is still missing every weapon's
+secondary stat, so the derived numbers are known under-estimates in a way worth
+weighing before adopting.
+
 ### 2026-08-09 — Split CLAUDE.md into current rules + history
 
 `CLAUDE.md` had grown to ~930 lines, a meaningful fraction of it
@@ -822,6 +1395,252 @@ user's steer that this is the more promising lever than enemy HP if acts
 rebuild prioritization question, the user did not take a position ("not
 sure / need to think") — left as-is, un-reprioritized.
 
+### 2026-09-06 — Task G2: the calculator's three input problems
+
+Follow-up to Task G's own comparison report, which surfaced all three. None
+was a design flaw; all three were cases where the calculator silently
+substituted a default for missing input, and the defaults were load-bearing.
+**No derived values were adopted into `data/roster.json` in this session** —
+that is the separate adoption task, and `python -m tools.build_roster --check`
+deliberately reports `DIFFERS` at the end of this work.
+
+#### 1. The GO weapon import — hypothesis tested, and **disproven**
+
+The task's hypothesis was that GOOD stores weapons in a top-level `weapons`
+array keyed by `location` (like artifacts), that the importer looked for a
+per-character weapon field, found nothing, and fell back to a default — which
+would make "all starter whites" an import bug rather than account state.
+
+**The structural half is exactly right; the conclusion is not.** Weapons do
+live in a top-level `weapons` array with a `location`. But:
+
+- `ui/character_schema._go_weapon` was *already* reading that array correctly,
+  so the character editor's weapon import group was never broken. Only the CLI
+  (`tools/import_good.py`) omitted weapons, and that was deliberate.
+- Read directly (`classify_weapons`, added this round so the question is
+  re-checkable rather than a docstring claim): **51 equipped weapons, 48 of them
+  starter whites at a uniform Lv70 / ascension 4 / R1**, and 3 real ones —
+  Arlecchino `CrimsonMoonsSemblance`, Kazuha `FreedomSworn`, Bennett
+  `AquilaFavonia`. The uniformity is the tell: nobody levels thirty Waster
+  Greatswords to the same 70. The block is bulk-defaulted, exactly like the
+  character block's uniform Lv90 / 9-9-9 / C0.
+- Artifacts were checked by the same route and are **not** partially missed:
+  434 pieces, 229 equipped across all 51 characters, 5 slots for 40 of them,
+  varied sets/mains/substats. The 124 three-substat pieces are all level 0,
+  i.e. genuinely unrolled slots, which is what the existing empty-`key` skip
+  already handles.
+
+Measured effect of importing anyway (`--import-weapons --dry-run`): 25 of 25
+characters in `characters.json` would gain a weapon, **24 of them a starter
+white**. Only Arlecchino and Kazuha gain a real one, and neither is eligible
+this season. Bennett is not in `characters.json` at all. So the import gains
+**zero** season-eligible characters a real weapon.
+
+**And the part that actually blocks the downstream fields, which the hypothesis
+did not anticipate: a GOOD weapon entry carries no substat key and no substat
+value at all** — only `key`, `level`, `ascension`, `refinement`. Turning
+`FreedomSworn` into "+198 EM" needs a weapon stat table GO ships in its own code
+and not in its export. So the weapon's CR/CD/ER contribution is unavailable by
+import at *any* setting, even for the three real weapons, and a perfect weapon
+import still would not move `crit_value` or `er_ok` by one digit. The exit path
+is hand-entered `nonartifact_crit`/`nonartifact_er`, or a weapon stat table
+plus `weapon.name` filled in (currently empty for all 25). Added to the user
+ask list.
+
+Kept anyway, because the finding needs to stay re-checkable rather than
+becoming another remembered fact: `--weapons-only` prints the classification
+and exits; `--import-weapons` exists but is off by default and never touches
+`weapon.quality`.
+
+**Consequence for the comparison table: `crit_value` is still an underestimate
+of unknown size, and this round did not change that.** It is an underestimate
+for a different reason than assumed — missing ascension/weapon *stat* input,
+not a missing weapon *import* — and no code change can close it.
+
+#### 2. `er_ok` — decided what a declined derivation writes, and shrank the
+declines
+
+Two parts.
+
+**The one-sided derivation.** Without `nonartifact_er`, the artifact-only ER
+total is a *floor*: every missing term (weapon secondary stat, kit passive) can
+only add, none subtracts. So a floor already over the requirement **proves**
+`True` no matter what the weapon turns out to be, and declining there was
+declining on a question the data already settles. Only floor-under-requirement
+is genuinely undecidable. This derives 6 of the 22 characters with artifacts
+with no new input at all — Clorinde (112% vs 110%), Fischl (128%), Ganyu (116%),
+Sandrone (129%), Xingqiu (187% vs 160%), Yae Miko (121%). Season-eligible: 5 of
+15 now derive; **10 still decline** (Aino, Barbara, Beidou, Columbina, Furina,
+Kuki Shinobu, Mona, Neuvillette, Ororon, Tighnari). Mona is the near miss —
+158.3% against a 160% requirement.
+
+**The decision.** Options were not equivalent, so the reasoning is recorded in
+`tools/build_roster.FIELD_SOURCES` rather than left implicit: default `True`
+hands every unknown a free pass; default `False` halves offense for characters
+that may be fine (the option that already produced 17 confident wrong `False`s);
+refusing to write the character drops them from a roster already under
+`min_cast`. **Chosen: carry the `unconverted` hand value** — the user's own
+assertion about a character they built, and exactly what the roster held before
+the calculator existed, so adopting a derived roster cannot silently move a
+field the calculator did not derive. The permissive default survives only where
+there is no hand value at all, and is labelled `assumed` rather than `hand`
+precisely because that is the one real free pass.
+
+Visible in three places, since the whole failure being fixed is invisibility:
+the build's `field provenance` block, a `source` column in
+`tools/compare_roster.py`, and — on the value itself, not in a footnote — the
+character editor's "What the simulator consumes" panel.
+
+#### 3. `set_quality` — made consistent with `er_ok`
+
+Empty `preferred_sets` scored the 0.70 off-set floor, which conflated "wears no
+coherent set" (a real measurement) with "we were never told which set is right"
+(a penalty for an unfilled config field) — and contradicted the `er_ok`
+decision one item up. Split, on the same rule: compute the **ceiling** the best
+possible choice of `preferred_sets` would score; if that ceiling is itself the
+floor, no preference could do better and 0.70 derives; otherwise decline.
+
+Of the 9 characters with artifacts and no stated preference:
+
+| | characters | verdict |
+|---|---|---|
+| Ceiling 0.85 (two 2pcs) | Aino, Furina, Kuki Shinobu, Ororon | decline |
+| Ceiling 0.78 (one 2pc) | Barbara, Beidou, Diona, Mona | decline |
+| Ceiling 0.70 (nothing at 2+) | Layla | **derives** — genuinely off-set |
+
+So **8 decline, 1 derives**, and Layla — one piece equipped, total — is the only
+one of the nine that was being scored correctly before. Season-eligible: 7 of
+the 8 declines (Diona and Layla are cryo, off-season now). Note this means the
+nine were *not* mostly "legitimately off-set": the split the task asked for
+lands almost entirely on the "unknown" side.
+
+#### 4. Witch's Revelation — proposed, not implemented (see the report)
+
+Verified against live sources rather than assumed. Of the seven Witch's
+Revelation characters, **three** have team-wide effects, not one: Qiqi
+(+50% Superconduct/Stellar-Conduct reaction DMG party-wide while Herald of Frost
+is out), Diona (auto-fires Icy Paws when *party members* trigger
+Superconduct/Stellar-Conduct, plus a burst reaction-damage buff), and Yumemizuki
+Mizuki (+10% of her own EM to nearby party members). The other four —
+Wriothesley, Yae Miko, Cyno, Beidou — are self-only and correctly fold into
+`kit_quality`.
+
+Three things make the rule inert on this account *right now*, all worth knowing
+before anyone implements it: the live season moved to hydro/electro/**dendro**,
+so Superconduct/Stellar-Conduct is no longer one of the three upgradable pairs
+(`engine.season_reaction_pairs` confirms); Qiqi and Diona are both cryo and so
+not season-eligible; and every `kit_unlocks.witchs_revelation` on the account is
+still `false`. The task's premise that it is "the pair the economy policy buys
+most" was true of the *reference* season (hydro/electro/cryo) and is stale for
+the live one. The reference season is where it would actually bite, which is
+also where the anchors live.
+
+
+##### Proposed shape (NOT implemented — awaiting the user's go-ahead)
+
+Deliberately one more small named rule in Invariant 8's family, alongside
+`CITLALI_REACTION_TAG` and `HEXEREI_TAG`, not an abstraction over them. Qiqi and
+Diona buff the *same* reaction pair from the same unlock, so one tag covers both
+and the "second example" that would justify generalising still has not appeared:
+
+```python
+# engine.py, next to CITLALI_REACTION_TAG / HEXEREI_TAG
+# Witch's Revelation (v6.7), the TEAM-WIDE half. Qiqi and Diona each buff the
+# whole party's Superconduct/Stellar-Conduct reaction damage; the other five
+# Witch's Revelation characters are self-only and fold into kit_quality.
+# Emitted by build_roster only when kit_unlocks.witchs_revelation is true AND
+# the character is one of the team-wide ones -- same gate shape as HEXEREI_TAG,
+# so the rule is inert on an account that has not done the quest.
+STELLAR_CONDUCT_TEAM_TAG = "stellar_conduct_amp"
+STELLAR_CONDUCT_TEAM_PAIR = frozenset({"electro", "cryo"})
+STELLAR_CONDUCT_TEAM_BONUS = 0.15   # ESTIMATE
+```
+
+and in `team_scores`, immediately after the Citlali block:
+
+```python
+sc_members = [c for c in team if STELLAR_CONDUCT_TEAM_TAG in c.tags]
+if sc_members:
+    if STELLAR_CONDUCT_TEAM_PAIR <= have:
+        offense *= 1.0 + STELLAR_CONDUCT_TEAM_BONUS
+        note(...)
+    else:
+        note(... "NOT satisfied" ...)
+```
+
+Four notes on the shape, each a deliberate choice rather than a default:
+
+1. **An element-presence check, like Citlali's, not a carry gate.** The real
+   buff is reaction DMG on a reaction anyone can trigger, so it is
+   battlefield-wide — the same reasoning that keeps `REACTION_BLESSING_LEVEL_BONUS`
+   out of the carry-gated tier logic.
+2. **Presence, not stacking.** Two tagged characters on one team should not
+   double it: the two buffs are different sources on the same reaction, and this
+   model has no reaction-damage number for them to be different *percentages*
+   of. `sc_members` being non-empty is the whole condition — deliberately unlike
+   `HEXEREI_MIN_MEMBERS = 2`, where the pair *is* the game's own gate.
+3. **Size.** `0.15`, matching `CITLALI_REACTION_BONUS`, not scaled from the
+   literal +50%. Invariant 8's bonuses are relative rankings on a coarse
+   offense scalar, not reaction-damage arithmetic; a +50% reaction buff moves a
+   team's total damage by far less than 50% because reactions are one component.
+4. **`Diona` needs `role`/element sanity first.** She is a cryo shielder whose
+   `ROLE_OFFENSE_WEIGHT` is low, so an offense multiplier on her is nearly
+   inert by construction. If her half is worth modelling at all it may want to
+   ride on the *team's* offense the way this rule does (which it does) rather
+   than her own — which the shape above already gets right, since `offense` here
+   is the team scalar.
+
+**Open question for the user before implementing:** the current `kit_quality`
+values for Qiqi (0.70) and Diona were assigned under the old assumption that
+Witch's Revelation folds into `kit_quality` wholesale. If the team-wide half
+becomes its own rule, the self-only half is what `kit_quality` should still
+carry — so those two values want revisiting in the same pass, or the buff gets
+counted twice. Same trap the crit double-counting fix documents.
+
+#### 5. `talent_avg_override` — given an exit path
+
+It wins over `talents`, so a user who later fills in real levels would see them
+have no effect, silently and forever. Now warns when both are present, in
+validation and in the editor, naming the entered average it is overriding and
+saying to clear it. Deliberately quiet on the legitimate migration state
+(override + the 0/0/0 sentinel), or it would be noise on every character that
+has one. Pinned by `test_anchors.talent_avg_override_has_an_exit_path_ok`,
+which checks all three states including that clearing it actually takes effect.
+
+#### 6. `.gitignore`
+
+Added; `__pycache__/` untracked with `git rm -r --cached`. Also covers
+`data/backups/`, which the editors write beside whatever file they save.
+
+#### Anchors
+
+`python test_anchors.py` passes. Whale 100.0%, realistic 79.0% (avg 9.68/10),
+scuffed 0.0%, scouting z=-0.54 at n_diverged=287/300. Two new mechanism anchors,
+both simulation-free:
+
+- `calculator_declines_rather_than_defaults_ok` — the ER floor must still prove
+  `True` above the requirement and decline below it; `set_quality` must derive
+  the floor only when no preference could beat it; the fallback must be the hand
+  value where one exists and `assumed` where none does; and the editor must
+  say so. Synthetic characters throughout, per the existing pattern — a
+  real-roster-dependent version would rot the next time a build changes.
+- `talent_avg_override_has_an_exit_path_ok` — the three override states.
+
+Also fixed a false alarm in `tools/compare_roster.py`: `kit_quality` is
+hand data that never derives, but it sat in the passthrough sanity check, so
+two ordinary `kit_quality` edits (Dahlia 1.0→0.55, Flins 1.0→1.15) printed
+"the passthrough path is not passing values through" — a frightening message
+for a benign cause. The check now covers only the calculator's own fields.
+
+#### Snapshot, not a live value
+
+The live-season report reads **14.3%** at N=300 — but that is against the
+`data/roster.json` currently on disk, which still holds the pre-Task-G2
+`set_quality` values (0.70 for the eight that now decline), because nothing was
+adopted this session. It is also a different season than the reference (25
+eligible characters against `min_cast` 28, so Blessing Level's static component
+is zero or negative). Re-measure after adoption; do not read the two numbers
+against each other.
 ---
 
 ## Backfilled from the pre-split CLAUDE.md

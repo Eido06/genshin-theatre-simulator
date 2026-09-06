@@ -10,14 +10,33 @@ import copy
 import random
 
 from economy import apply_purchase, draw_event_slot
-from engine import season_reaction_pairs, team_scores
 from models import (BoonOption, Character, EconomyState, EventSlot, Opponent,
                     SimConfig, load_roster, load_season)
 from policies import GreedyTeamPolicy, RoleGapRecruitPolicy, _quick_score
 from simulate import RunResult, _paired_clear_summary, compare_opponent_policies, simulate_many
 from analytics import SIGNIFICANCE_ALPHA, format_paired_comparison, summarize
+from engine import (ALL_HARD_GATE_TAGS, act_requirements, season_reaction_pairs,
+                    team_scores)
+from tools.character_model import load_characters
+from ui import season_schema as sch
 
 N = 300
+
+# Task G (2026-09-06): the clear-rate anchors run against a FROZEN season and
+# roster, never the live ones. Invariant 6 says the anchors are the spec -- but
+# a spec has to hold something still. Once tools/build_roster.py can regenerate
+# data/roster.json in one command and a season editor can rewrite
+# data/season.json in another, an anchor bound to those files stops measuring
+# the model at all: it measures whatever season the user is currently playing
+# with whatever characters they currently own, and there is no longer any way
+# to tell a real model regression from "this season is harder."
+#
+# The live files still get exercised -- see live_season_report() below, which
+# is deliberately a REPORT and not an anchor, so it is free to move.
+REFERENCE_SEASON = "data/reference_season.json"
+REFERENCE_ROSTER = "data/reference_roster.json"
+LIVE_SEASON = "data/season.json"
+LIVE_ROSTER = "data/roster.json"
 
 # Step 1 (process parallelism, 2026-08-09): separate, smaller N than the
 # main anchors -- this check runs the SAME batch twice (serial + parallel),
@@ -188,7 +207,7 @@ def no_generic_boon_drawn_ok() -> bool:
     pair, well short of the cap, and (b) once every reaction is already at
     reaction_max_level, the "boon" kind is never drawn at all (rather than
     showing an empty, unpurchasable card)."""
-    season = load_season("data/season.json")
+    season = load_season(REFERENCE_SEASON)
     econ = SimConfig().economy
     pairs = set(season_reaction_pairs(season))
     rng = random.Random(0)
@@ -223,6 +242,76 @@ def quick_score_synergy_boost_ok() -> bool:
 
     return (_quick_score(element_locked, opp) > _quick_score(plain, opp) and
             _quick_score(reaction_gated, opp) > _quick_score(plain, opp))
+
+
+def hexerei_pair_gate_ok() -> bool:
+    """Task G: Hexerei: Secret Rite fires only with 2+ Hexerei characters in the
+    party (verified 2026-09-06 -- a per-character permanent unlock, but a
+    team-composition gate at fight time). A lone Hexerei member must get
+    nothing; a pair must get the bonus. Same synthetic-character shape as
+    lunar_charge_gate_ok, for the same reason: the real roster's tags are
+    hand-maintained and change between sessions, so a real-roster-dependent
+    anchor would silently rot."""
+    cfg = SimConfig()
+    opp = Opponent(name="anchor-test", enemy_level=90, total_hp=3.0, tags=[])
+    carry = _mk("AnchorCarry", "electro", "dps", tags=["on_field"], crit_value=2.0)
+    hex1 = _mk("AnchorHex1", "hydro", "subdps", tags=["hexerei"])
+    hex2 = _mk("AnchorHex2", "hydro", "subdps", tags=["hexerei"])
+    plain1 = _mk("AnchorPlain1", "hydro", "subdps")
+    plain2 = _mk("AnchorPlain2", "hydro", "subdps")
+    healer = _mk("AnchorHealer", "geo", "healer")
+
+    off_none, *_ = team_scores((carry, plain1, plain2, healer), opp, cfg)
+    off_one, *_ = team_scores((carry, hex1, plain2, healer), opp, cfg)
+    off_pair, *_ = team_scores((carry, hex1, hex2, healer), opp, cfg)
+
+    # plain1/plain2/hex1/hex2 are identical apart from the tag, so a lone
+    # Hexerei member must score EXACTLY the same as no Hexerei member at all.
+    return off_one == off_none and off_pair > off_one
+
+
+def calculator_deterministic_ok() -> bool:
+    """Task G: tools/build_roster.py must be deterministic and idempotent --
+    the same data/characters.json must produce byte-identical data/roster.json
+    every time.
+
+    This matters more than it looks. roster.json feeds a CRN-based simulator
+    (Invariant 1), where two arms compared at the same run_index are supposed to
+    see identical inputs. A calculator whose output wobbled -- unstable dict
+    ordering, an unrounded float differing in its last bit between runs -- would
+    desynchronise paired comparisons for a reason nobody would ever think to
+    look for, and would show up as a mysterious few-point "effect" in a
+    leave-one-out or policy A/B rather than as an obvious failure.
+
+    Cheap: no simulation, so this costs the suite nothing."""
+    from tools.build_roster import build, render
+    renders = [render(build("data/characters.json", REFERENCE_SEASON,
+                            verbose=False)[0])
+               for _ in range(3)]
+    return renders[0] == renders[1] == renders[2]
+
+
+def roster_order_independent_ok(roster, season) -> bool:
+    """Task G: the order characters appear in roster.json must not change any
+    simulated result.
+
+    tools/build_roster.py emits them name-sorted, which is a different order
+    from the hand-written file it replaced, so this stopped being a free
+    assumption the moment the roster became generated. It is also exactly the
+    class of bug parallel_determinism_ok already caught once: team_scores's
+    carry_element used to depend on team iteration order (fixed 2026-08-09).
+    Verified here by running the same base_seed batch against a reversed roster
+    and comparing every RunResult field."""
+    cfg = SimConfig(n_runs=PARALLEL_CHECK_N)
+    team_policy, recruit_policy = GreedyTeamPolicy(), RoleGapRecruitPolicy()
+    a = simulate_many(roster, season, cfg, team_policy, recruit_policy,
+                      n_traces=0, n_workers=1, progress_label="order(forward)")
+    b = simulate_many(list(reversed(roster)), season, cfg, team_policy, recruit_policy,
+                      n_traces=0, n_workers=1, progress_label="order(reversed)")
+    fields = ["cleared", "acts_cleared", "stellas", "failed_at", "restarts_used",
+              "arcanas_cleared", "final_flowers", "opponent_choices"]
+    return all(getattr(x, f) == getattr(y, f)
+               for x, y in zip(a.results, b.results) for f in fields)
 
 
 def parallel_determinism_ok(roster, season) -> bool:
@@ -322,9 +411,658 @@ def paired_comparison_significance_ok() -> bool:
            and "not statistically significant" in report_split)
 
 
-def main() -> None:
-    roster = load_roster("data/roster.json")
-    season = load_season("data/season.json")
+# ---------------------------------------------------------------------------
+# Task H (2026-09-06): season editor.
+#
+# All three are cheap (no simulation) and all three guard the same failure
+# mode -- the editor quietly telling the user something the simulator does not
+# actually do. That is worse than a crash here, because the user calibrates
+# against these numbers by hand and would have no way to notice.
+# ---------------------------------------------------------------------------
+
+# A small battery of synthetic teams, spread so that between them they can
+# trigger every matchup rule in team_scores: elements present or absent, ranged
+# or not, healer or not, Lunar-Charged active or not.
+def _tag_probe_teams() -> list[tuple[Character, ...]]:
+    return [
+        (_mk("PrHydroDps", "hydro", "dps", tags=["on_field"], crit_value=2.0),
+         _mk("PrCryoSub", "cryo", "subdps"),
+         _mk("PrElecSub", "electro", "subdps"),
+         _mk("PrHealer", "dendro", "healer")),
+        (_mk("PrPyroDps", "pyro", "dps", tags=["on_field"], crit_value=2.0),
+         _mk("PrElecSub2", "electro", "subdps"),
+         _mk("PrShield", "geo", "shielder"),
+         _mk("PrAnemo", "anemo", "support")),
+        (_mk("PrCryoRanged", "cryo", "dps", tags=["on_field", "ranged"], crit_value=2.0),
+         _mk("PrHydroHeal", "hydro", "healer"),
+         _mk("PrHydroRanged", "hydro", "subdps", tags=["ranged"]),
+         _mk("PrElecSub3", "electro", "subdps")),
+        (_mk("PrConverter", "electro", "dps", tags=["on_field", "lunar_charge"], crit_value=2.0),
+         _mk("PrEnabler", "hydro", "subdps", tags=["lunar_charge_enabler"]),
+         _mk("PrCryoSub2", "cryo", "subdps"),
+         _mk("PrSelfHeal", "pyro", "subdps", tags=["self_heal"])),
+    ]
+
+
+def _tag_changes_anything(tag: str) -> bool:
+    """Does adding this one tag to an opponent change ANY number the simulator
+    computes -- either the derived requirements or any probe team's scores?"""
+    cfg = SimConfig()
+    teams = _tag_probe_teams()
+    for objective in ("dps", "survival"):
+        base = Opponent(name="probe", enemy_level=92, total_hp=4.0, enemy_count=3,
+                        objective=objective, tags=[])
+        tagged = Opponent(name="probe", enemy_level=92, total_hp=4.0, enemy_count=3,
+                          objective=objective, tags=[tag])
+        if act_requirements(base, cfg) != act_requirements(tagged, cfg):
+            return True
+        for team in teams:
+            if team_scores(team, base, cfg) != team_scores(team, tagged, cfg):
+                return True
+    return False
+
+
+def season_editor_tag_catalogue_ok() -> bool:
+    """The editor's opponent-tag catalogue must describe what engine.py actually
+    does, in both directions.
+
+    Every tag the editor offers as LIVE has to move a real number, or the user
+    is calibrating a boss with a control that does nothing. Every tag it labels
+    "recorded but not modelled" has to genuinely move nothing, or the UI is
+    telling the user to ignore a knob that is quietly changing their clear rate.
+    And every hard gate the engine knows about must appear in the catalogue, so
+    adding one to engine.py without teaching the editor about it fails here
+    rather than silently going missing from the UI."""
+    for tag, info in sch.OPPONENT_TAGS.items():
+        live = _tag_changes_anything(tag)
+        if info["kind"] == "inert" and live:
+            return False
+        if info["kind"] != "inert" and not live:
+            return False
+
+    catalogued_hard = {t for t, i in sch.OPPONENT_TAGS.items() if i["kind"] == "hard"}
+    if catalogued_hard != set(ALL_HARD_GATE_TAGS):
+        return False
+
+    # Every tag a reaction row names must exist in the catalogue and be
+    # classified consistently with which half of the row it is...
+    row_tags = set()
+    for row in sch.REACTION_ROWS:
+        if row["soft"]:
+            if sch.OPPONENT_TAGS.get(row["soft"], {}).get("kind") != "soft":
+                return False
+            row_tags.add(row["soft"])
+        if row["hard"]:
+            if sch.OPPONENT_TAGS.get(row["hard"], {}).get("kind") != "hard":
+                return False
+            row_tags.add(row["hard"])
+
+    # ...and the other way round: the UI renders soft/hard tags ONLY through the
+    # reaction control, never as a plain chip, so a soft or hard tag with no
+    # reaction row would be unreachable in the editor -- present in the file
+    # format and impossible to set.
+    return {t for t, i in sch.OPPONENT_TAGS.items()
+            if i["kind"] in ("soft", "hard")} == row_tags
+
+
+def season_editor_derive_matches_engine_ok() -> bool:
+    """The difficulty the editor SHOWS must be the difficulty the simulator
+    USES -- bit for bit.
+
+    This is the single most likely thing in the editor to drift: it would be
+    very easy for someone to inline the DEF formula into the UI for speed, and
+    the result would look right while the user calibrated enemy_level and
+    total_hp against a number no simulation ever consumes. Checked against every
+    opponent and arcana challenge in both seasons, plus synthetic corners that
+    exercise each branch of act_requirements (grouped, heavy_pressure, the
+    survival objective multiplier) -- and again through the dict-of-strings path
+    the browser actually posts."""
+    cfg = SimConfig()
+    opponents = []
+    for path in (REFERENCE_SEASON, LIVE_SEASON):
+        season = load_season(path)
+        for act in season.acts:
+            opponents.extend(act.opponents)
+        for arc in season.arcana:
+            opponents.append(Opponent(name=arc.name, enemy_level=arc.enemy_level,
+                                      total_hp=arc.total_hp, enemy_count=arc.enemy_count,
+                                      objective=arc.objective, tags=list(arc.tags)))
+    for level in (1, 85, 90, 100, 110):
+        for count in (1, 2, 7):
+            for tags in ([], ["grouped"], ["heavy_pressure"], ["grouped", "heavy_pressure"]):
+                for objective in ("dps", "survival"):
+                    opponents.append(Opponent(name="synthetic", enemy_level=level,
+                                              total_hp=3.5, enemy_count=count,
+                                              objective=objective, tags=list(tags)))
+
+    for opp in opponents:
+        want = act_requirements(opp, cfg)
+        got = sch.derive_requirements(opp, cfg)
+        if (got["offense_req"], got["survival_req"]) != want:
+            return False
+        as_form = {"name": opp.name, "enemy_level": str(opp.enemy_level),
+                   "total_hp": str(opp.total_hp), "enemy_count": str(opp.enemy_count),
+                   "objective": opp.objective, "tags": list(opp.tags),
+                   "weight": str(opp.weight)}
+        got2 = sch.derive_requirements(as_form, cfg)
+        if (got2["offense_req"], got2["survival_req"]) != want:
+            return False
+    return True
+
+
+def season_editor_roundtrip_ok() -> bool:
+    """Opening a season in the editor and saving it unchanged must not change
+    what the simulator loads.
+
+    Field ordering and default-valued keys are allowed to differ (the writer
+    drops defaults, exactly as tools/build_roster.py does for roster.json);
+    every value the loader ends up with must not. Also checks that the old flat
+    single-enemy act form survives the trip, since models._parse_act accepts it
+    and this editor must not be the thing that breaks it."""
+    import json
+    import shutil
+    import tempfile
+    from pathlib import Path
+
+    tmpdir = Path(tempfile.mkdtemp())
+    backups = tmpdir / "backups"
+    try:
+        for path in (REFERENCE_SEASON, LIVE_SEASON):
+            # Go through the real save path (back up -> temp file -> os.replace),
+            # not a bare write_text: the write is half of what has to round-trip.
+            out = tmpdir / "roundtrip.json"
+            original = Path(path).read_bytes()
+            out.write_bytes(original)
+            doc, _notes = sch.load_editable(out)
+            written = sch.save(doc, out, backups)
+            if load_season(path) != load_season(out):
+                return False
+            # BYTE comparison, deliberately. Comparing decoded text hid a real
+            # bug: the backup was written through Windows text mode, so every
+            # "\n" came back as "\r\n" and the "copy" was a line longer per
+            # line than the original. read_text() translated it right back and
+            # the check passed anyway.
+            if not written["backup"] or Path(written["backup"]).read_bytes() != original:
+                return False
+
+        # Old flat single-enemy act form -> pool form. Semantically identical is
+        # the bar, not byte-identical: the editor normalises the shape, and says
+        # so in the UI rather than doing it silently.
+        flat = {
+            "name": "flat-form season", "elements": ["hydro", "electro", "cryo"],
+            "opening_characters": ["A", "B", "C", "D", "E", "F"],
+            "special_guests": [],
+            "acts": [{"index": 1, "name": "Flat act", "enemy_level": 88,
+                      "total_hp": 2.5, "enemy_count": 3, "objective": "dps",
+                      "tags": ["grouped"]}],
+            "arcana": [],
+        }
+        src = tmpdir / "flat.json"
+        src.write_text(json.dumps(flat), encoding="utf-8")
+        doc, notes = sch.load_editable(src)
+        if not notes:
+            return False           # the conversion must be reported, not silent
+        dst = tmpdir / "flat_out.json"
+        dst.write_text(sch.to_json_text(doc), encoding="utf-8")
+        return load_season(src) == load_season(dst)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+# ---------------------------------------------------------------------------
+# Task I (2026-09-06): character editor.
+#
+# All four are cheap (no simulation). Three guard the same failure mode the
+# season editor's anchors guard -- the editor telling the user something the
+# rest of the codebase does not do -- and the fourth guards the one thing that
+# is genuinely destructive if it goes wrong: a re-import silently overwriting
+# hand-entered judgement calls that nothing can re-derive.
+# ---------------------------------------------------------------------------
+
+def _sandbox_data(tmpdir, season=LIVE_SEASON):
+    """Copies of the three real data files in a scratch directory, so an editor
+    anchor can exercise the real save path -- backups, atomic writes, the
+    calculator regenerating roster.json -- without ever writing into data/."""
+    import shutil
+    from pathlib import Path
+    paths = {}
+    for key, src in (("characters", "data/characters.json"),
+                     ("roster", LIVE_ROSTER), ("season", season)):
+        dst = Path(tmpdir) / f"{key}.json"
+        shutil.copy(src, dst)
+        paths[key] = dst
+    return paths
+
+
+def character_editor_roundtrip_ok() -> bool:
+    """Opening characters.json in the editor and saving it unchanged must
+    change nothing the rest of the pipeline can see.
+
+    Three separate bars, and they are deliberately different:
+
+      - characters.json must come back BYTE-identical. It is hand-maintained
+        and hand-read, so a save that reformatted 35 characters -- or dropped
+        the six "_comment" keys that record why a kit_quality is what it is --
+        would destroy exactly the reasoning nothing can re-derive. (That was a
+        real bug: OwnedCharacter.from_json used to strip "_"-prefixed keys and
+        never emit them again.)
+
+      - roster.json must come back byte-identical to what tools/build_roster.py
+        produces from the same input, because the editor must never write that
+        file itself. This is the mechanical half of the generated-file rule.
+
+      - both backups must match the pre-save bytes, compared AS BYTES. The
+        season editor's first version compared decoded text, which hid a real
+        CRLF-doubling bug because read_text() translated it straight back.
+    """
+    import shutil
+    import tempfile
+    from pathlib import Path
+
+    from tools.build_roster import build, render
+    from ui import character_schema as chsch
+
+    tmpdir = Path(tempfile.mkdtemp())
+    try:
+        for season in (LIVE_SEASON, REFERENCE_SEASON):
+            paths = _sandbox_data(tmpdir, season)
+            before_chars = paths["characters"].read_bytes()
+            doc, _notes = chsch.load_editable(paths["characters"])
+            if len(doc["characters"]) != len(load_characters(paths["characters"])):
+                return False
+            before_roster = paths["roster"].read_bytes()
+
+            res = chsch.save(doc, paths["characters"], paths["roster"], paths["season"])
+
+            if paths["characters"].read_bytes() != before_chars:
+                return False
+            expected = render(build(str(paths["characters"]), str(paths["season"]),
+                                    verbose=False)[0])
+            if paths["roster"].read_text(encoding="utf-8") != expected:
+                return False
+            for key, before in (("characters", before_chars), ("roster", before_roster)):
+                backup = res[key]["backup"]
+                if not backup or Path(backup).read_bytes() != before:
+                    return False
+            # Every "_comment" in the source file has to still be there.
+            import json
+            src = json.loads(before_chars.decode("utf-8"))
+            out = json.loads(paths["characters"].read_text(encoding="utf-8"))
+            src_notes = {c["name"]: c["_comment"] for c in src["characters"] if "_comment" in c}
+            out_notes = {c["name"]: c.get("_comment") for c in out["characters"]
+                         if c["name"] in src_notes}
+            if src_notes != out_notes:
+                return False
+        return True
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+def character_editor_derive_matches_engine_ok() -> bool:
+    """The strength decomposition the editor SHOWS must multiply out to
+    engine.char_offense / char_sustain exactly.
+
+    Same rule as season_editor_derive_matches_engine_ok, on the other file. The
+    editor exists to let the user calibrate kit_quality, archetype and
+    preferred_sets against the numbers the simulator actually uses; a second,
+    slightly-different copy of char_offense in the UI would have them tuning
+    against a number nothing consumes, while looking entirely correct.
+
+    Checked over every real character in both seasons, plus synthetic corners
+    for the branches a real roster may not currently contain: a failed ER
+    breakpoint (the flat ER_FAIL_OFFENSE_MULT), a 4-star C6 (the other
+    constellation table), a healer (crit_value present but not read for that
+    role), and a character with no artifacts at all (the `unconverted`
+    passthrough).
+    """
+    from ui import character_schema as chsch
+
+    def check(entry, season) -> bool:
+        d = chsch.derive_character(entry, season)
+        off, sus = d["offense"], d["sustain"]
+        return (d["matches_engine"]
+                and abs(off["total"] - off["engine"]) < 1e-9
+                and abs(sus["total"] - sus["engine"]) < 1e-9)
+
+    doc, _ = chsch.load_editable("data/characters.json")
+    for season_path in (LIVE_SEASON, REFERENCE_SEASON):
+        season = load_season(season_path)
+        for entry in doc["characters"]:
+            if not check(entry, season):
+                return False
+
+    season = load_season(REFERENCE_SEASON)
+    base = dict(doc["characters"][0])
+    corners = [
+        {**base, "name": "AnchorErFail", "role": "dps", "archetype": "crit_dps",
+         "artifacts": None, "unconverted": {"build_rv": 1.0, "main_stat_weight": 1.0,
+                                            "set_quality": 1.0, "crit_value": 2.0,
+                                            "er_ok": False}},
+        {**base, "name": "Anchor4C6", "rarity": 4, "constellation": 6, "role": "subdps",
+         "artifacts": None, "unconverted": {"build_rv": 0.8, "er_ok": True}},
+        {**base, "name": "Anchor5C6", "rarity": 5, "constellation": 6, "role": "dps",
+         "archetype": "crit_dps", "artifacts": None,
+         "unconverted": {"build_rv": 0.8, "crit_value": 2.4, "er_ok": True}},
+        {**base, "name": "AnchorHealer", "role": "healer", "archetype": "hp_scaler",
+         "artifacts": None, "unconverted": {"build_rv": 0.9, "crit_value": 1.8,
+                                            "er_ok": True}},
+        {**base, "name": "AnchorShielder", "role": "shielder", "level": 60,
+         "kit_quality": 0.55, "artifacts": None, "unconverted": {"build_rv": 0.3}},
+    ]
+    return all(check(c, season) for c in corners)
+
+
+def calculator_declines_rather_than_defaults_ok() -> bool:
+    """A derivation whose inputs are missing must DECLINE, and a declined field
+    must be visibly a fallback -- never a number that looks measured.
+
+    Added 2026-09-06 (Task G2). Two fields can decline, and each had a specific
+    way of being silently wrong that this pins:
+
+      er_ok        The artifact-only ER total is a FLOOR, because every missing
+                   term (weapon substat, kit passive) only adds. So a floor
+                   already over the requirement PROVES True and must derive; a
+                   floor under it proves nothing and must decline. Deriving
+                   `False` from the floor is the mistake that produced 17
+                   confident, wrong Falses in the first round trip, and
+                   engine.py turns a wrong False straight into a flat
+                   ER_FAIL_OFFENSE_MULT.
+      set_quality  Empty preferred_sets used to score the off-set floor, which
+                   conflated "wears no set" (a real measurement) with "we were
+                   never told which set is right" (a penalty for an unfilled
+                   config field). The first must derive, the second must
+                   decline -- the same rule er_ok follows, which is the point:
+                   the two were inconsistent before this.
+
+    Also pins that the fallback is the `unconverted` HAND value when one exists
+    and is labelled "assumed" when one does not, because those two must never
+    read the same in the report or the editor.
+    """
+    from tools.build_roster import _build_character
+    from tools.character_model import OwnedCharacter
+    from tools.strength import SET_QUALITY_OFF, compute_set_quality, derive
+
+    season = load_season(REFERENCE_SEASON)
+    piece = {"slot": "flower", "set": "GoldenTroupe", "level": 20, "rarity": 5,
+             "main": "hp", "substats": {"enerRech_": 6.5}}
+
+    def mk(**over) -> OwnedCharacter:
+        base = {"name": "AnchorDecline", "element": "electro", "rarity": 5,
+                "role": "subdps", "archetype": "crit_dps", "er_requirement": 1.2,
+                "nonartifact_er": 1.0, "preferred_sets": [],
+                "artifacts": [dict(piece)],
+                "unconverted": {"er_ok": False, "set_quality": 0.85}}
+        base.update(over)
+        return OwnedCharacter.from_json(base)
+
+    def prov(c) -> dict:
+        out: dict = {}
+        _build_character(c, season, False, provenance=out)
+        return out
+
+    # -- er_ok ---------------------------------------------------------------
+    # Floor UNDER the requirement (one 6.5% ER substat -> ~106% vs 120%):
+    # undecidable, so decline and carry the hand value (False).
+    low = mk()
+    if derive(low).er_derivable or prov(low)["er_ok"] != "hand":
+        return False
+    if _build_character(low, season, False).er_ok is not False:
+        return False
+
+    # Floor OVER the requirement: proven True regardless of the missing weapon.
+    high = mk(artifacts=[dict(piece, slot=sl, substats={"enerRech_": 25.0})
+                         for sl in ("flower", "plume")])
+    if not derive(high).er_derivable or prov(high)["er_ok"] != "derived":
+        return False
+    if _build_character(high, season, False).er_ok is not True:
+        return False
+
+    # nonartifact_er supplied: derives in BOTH directions, including False.
+    supplied = mk(nonartifact_er=1.0001)
+    if not derive(supplied).er_derivable:
+        return False
+    if _build_character(supplied, season, False).er_ok is not False:
+        return False
+
+    # No hand value at all -> "assumed", not "hand", and permissive.
+    orphan = mk(unconverted=None)
+    if prov(orphan)["er_ok"] != "assumed":
+        return False
+    if _build_character(orphan, season, False).er_ok is not True:
+        return False
+
+    # -- set_quality ---------------------------------------------------------
+    # Nothing reaches 2 pieces of any set: no preference could beat the floor,
+    # so this is a real measurement and must DERIVE.
+    off_set = mk(artifacts=[dict(piece, slot=sl, set=f"Set{i}") for i, sl
+                            in enumerate(("flower", "plume", "sands"))])
+    q, derivable, ceiling = compute_set_quality(off_set)
+    if not derivable or q != SET_QUALITY_OFF or ceiling is not None:
+        return False
+    if prov(off_set)["set_quality"] != "derived":
+        return False
+    if _build_character(off_set, season, False).set_quality != SET_QUALITY_OFF:
+        return False
+
+    # A clean 4pc with no preference stated: the floor would be a penalty for an
+    # unfilled field, so DECLINE and carry the hand value (0.85, not 0.7).
+    four = [dict(piece, slot=sl) for sl in ("flower", "plume", "sands", "goblet")]
+    unknown = mk(artifacts=four)
+    q, derivable, ceiling = compute_set_quality(unknown)
+    if derivable or ceiling != 1.0:
+        return False
+    if prov(unknown)["set_quality"] != "hand":
+        return False
+    if _build_character(unknown, season, False).set_quality != 0.85:
+        return False
+
+    # Same pieces, preference now stated: derives, and beats the fallback.
+    named = mk(artifacts=four, preferred_sets=["GoldenTroupe"])
+    q, derivable, ceiling = compute_set_quality(named)
+    if not derivable or q != 1.0 or prov(named)["set_quality"] != "derived":
+        return False
+
+    # -- the editor must SAY so ----------------------------------------------
+    from ui import character_schema as chsch
+    for c, field in ((low, "er_ok"), (unknown, "set_quality")):
+        d = chsch.derive_character(c.to_json(), season)
+        if d["provenance"].get(field) != "hand":
+            return False
+        if not any("NOT DERIVED" in f["text"] for f in d["flags"]):
+            return False
+    return True
+
+
+def talent_avg_override_has_an_exit_path_ok() -> bool:
+    """Entering real talent levels while talent_avg_override is set must WARN.
+
+    The override exists only to reproduce the fractional talent_avg values the
+    hand-written roster.json held (9.5, 6.7), which no triple of integers
+    reproduces -- and it wins over `talents`. Without this warning it silently
+    outlives its migration: a user who later fills in real levels sees them have
+    no effect, with nothing anywhere saying why.
+    """
+    from tools.character_model import OwnedCharacter
+    from tools.validate_characters import validate
+
+    season = load_season(REFERENCE_SEASON)
+    base = {"name": "AnchorOverride", "element": "electro", "rarity": 5,
+            "role": "subdps", "archetype": "crit_dps", "artifacts": None,
+            "unconverted": {"build_rv": 0.8, "er_ok": True}}
+
+    def warns(entry) -> bool:
+        report = validate([OwnedCharacter.from_json(entry)], season)
+        return any("talent_avg_override" in w and "IGNORED" in w
+                   for w in report.warnings)
+
+    # Override + the 0/0/0 migration sentinel: the legitimate migration state,
+    # must stay quiet, or the warning is noise on every character that has one.
+    if warns({**base, "talent_avg_override": 9.5,
+              "talents": {"auto": 0, "skill": 0, "burst": 0}}):
+        return False
+    # Override + real levels: the override is silently winning. Must warn.
+    if not warns({**base, "talent_avg_override": 9.5,
+                  "talents": {"auto": 10, "skill": 9, "burst": 9}}):
+        return False
+    # Override cleared: quiet again, and the real levels are now what
+    # talent_avg reports -- i.e. the exit actually leads somewhere.
+    cleared = {**base, "talent_avg_override": None,
+               "talents": {"auto": 10, "skill": 9, "burst": 9}}
+    c = OwnedCharacter.from_json(cleared)
+    if warns(cleared) or abs(c.talent_avg - 28 / 3) > 1e-9:
+        return False
+    # And the editor surfaces it as something to clear, not as a normal field.
+    from ui import character_schema as chsch
+    d = chsch.derive_character({**base, "talent_avg_override": 9.5,
+                                "talents": {"auto": 10, "skill": 9, "burst": 9}},
+                               season)
+    return any("talent_avg_override" in f["text"] and "clear it" in f["text"]
+               for f in d["flags"])
+
+
+def character_editor_tag_catalogue_ok() -> bool:
+    """The editor's character-tag catalogue must agree with the authoritative
+    live/inert split in tools/validate_characters.py, in both directions.
+
+    An editor that offered an unmodelled tag beside the live ones with no
+    visual difference would quietly invite the user to tune a knob that is not
+    connected to anything -- the same reason the season editor classifies
+    opponent tags rather than listing them. Kept as an anchor because the two
+    tables live in different files and a new tag will be added to one of them
+    first.
+    """
+    from tools.validate_characters import INERT_TAGS, KNOWN_TAGS, LIVE_TAGS
+    from ui.character_schema import CHARACTER_TAGS
+
+    if set(CHARACTER_TAGS) != set(KNOWN_TAGS):
+        return False
+    for tag, info in CHARACTER_TAGS.items():
+        kind = info["kind"]
+        if kind == "inert" and tag not in INERT_TAGS:
+            return False
+        if kind in ("live", "derived") and tag not in LIVE_TAGS:
+            return False
+        if not info.get("desc") or not info.get("label"):
+            return False
+    # "hexerei" is the one tag the calculator emits rather than the user
+    # setting it; if that ever stops being true the catalogue is lying.
+    return CHARACTER_TAGS["hexerei"]["kind"] == "derived"
+
+
+def character_editor_import_merge_ok() -> bool:
+    """A Genshin Optimizer re-import must update artifacts without disturbing
+    anything hand-entered, must not duplicate characters, and must be
+    idempotent.
+
+    This is the destructive-failure anchor of the set. GO knows about artifacts;
+    it does not know about kit_quality, archetype, role, tags, buff_elements,
+    kit unlocks, ownership flags, or weapon_quality -- and its character block
+    is bulk-defaulted (level 90 / C0 / 9-9-9 / starter weapons for this
+    account), so importing it wholesale would flatten real hand-entered
+    investment. The merge therefore defaults to artifacts only and offers the
+    rest per character; both halves are checked here.
+    """
+    from ui import character_schema as chsch
+
+    doc, _ = chsch.load_editable("data/characters.json")
+    target = doc["characters"][0]
+    key = target["go_key"]
+    export = {
+        "format": "GOOD", "version": 3, "source": "anchor",
+        "characters": [{"key": key, "level": 70, "constellation": 3,
+                        "talent": {"auto": 9, "skill": 9, "burst": 9}}],
+        "weapons": [{"key": "AnchorBlade", "level": 90, "refinement": 5,
+                     "location": key}],
+        "artifacts": [{"setKey": "AnchorSet", "slotKey": "flower", "level": 20,
+                       "rarity": 5, "mainStatKey": "hp", "location": key,
+                       "substats": [{"key": "critRate_", "value": 7.8},
+                                    {"key": "", "value": 0}]}],
+    }
+
+    plan = chsch.plan_import(doc, export)
+    if plan["default_groups"] != ["artifacts"]:
+        return False
+    if [r["name"] for r in plan["rows"]] != [target["name"]]:
+        return False
+
+    # 1. Default import: artifacts move, nothing else does.
+    merged, log = chsch.apply_import(doc, export, {target["name"]: plan["default_groups"]})
+    if len(merged["characters"]) != len(doc["characters"]):
+        return False                      # updated in place, never duplicated
+    after = next(c for c in merged["characters"] if c["name"] == target["name"])
+    if after["artifacts"] == target["artifacts"] or len(after["artifacts"]) != 1:
+        return False
+    user_owned = ("kit_quality", "archetype", "archetype_reviewed", "role", "element",
+                  "rarity", "preferred_sets", "er_requirement", "nonartifact_crit",
+                  "nonartifact_er", "kit_unlocks", "tags", "buff_elements", "owned",
+                  "is_trial", "is_support_cast", "unconverted",
+                  "level", "constellation", "talents", "weapon")
+    if any(after[f] != target[f] for f in user_owned):
+        return False
+    if not log:
+        return False
+
+    # 2. Idempotent: re-planning against the already-merged document finds
+    #    nothing left to do for the artifact group.
+    replan = chsch.plan_import(merged, export)
+    if any(ch["group"] == "artifacts"
+           for row in replan["rows"] if row["name"] == target["name"]
+           for ch in row["changes"]):
+        return False
+
+    # 3. Opting in to every group updates the suspect fields -- but
+    #    weapon_quality is hand-calibrated and must survive even then.
+    full, _ = chsch.apply_import(doc, export, {target["name"]: plan["groups"]})
+    got = next(c for c in full["characters"] if c["name"] == target["name"])
+    if got["level"] != 70 or got["constellation"] != 3:
+        return False
+    if got["talents"] != {"auto": 9, "skill": 9, "burst": 9}:
+        return False
+    if got["talent_avg_override"] is not None:
+        return False                      # real levels must supersede the override
+    if got["weapon"]["name"] != "AnchorBlade" or got["weapon"]["refinement"] != 5:
+        return False
+    if got["weapon"]["quality"] != target["weapon"]["quality"]:
+        return False
+    if any(got[f] != target[f] for f in ("kit_quality", "archetype", "tags",
+                                         "buff_elements", "unconverted")):
+        return False
+
+    # 4. A character absent from the export keeps everything, and one present
+    #    in the export but not in characters.json is reported, never created.
+    others = [c for c in merged["characters"] if c["name"] != target["name"]]
+    if any(c != next(o for o in doc["characters"] if o["name"] == c["name"])
+           for c in others):
+        return False
+    export["characters"].append({"key": "SomeoneNotOwned", "level": 90})
+    return chsch.plan_import(doc, export)["in_export_only"] == ["SomeoneNotOwned"]
+
+
+def live_season_report() -> str:
+    """NOT AN ANCHOR. Runs the live roster against the live season and reports
+    the clear rate, with nothing asserted about it -- it is free to move, and
+    moving is the normal case (a new season is a new difficulty curve; a
+    regenerated roster is a different account).
+
+    This exists because pinning the anchors to a frozen reference (see
+    REFERENCE_SEASON above) took away the one number the user actually wants
+    from this script: "how is my roster doing THIS season". Deliberately run at
+    the same N and the same policy stack as the realistic anchor so the two
+    print side by side and are directly comparable -- main.py is not a
+    substitute, since it defaults to ThresholdTeamPolicy(0.85) where the
+    anchors use GreedyTeamPolicy, so its number answers a different question."""
+    roster = load_roster(LIVE_ROSTER)
+    season = load_season(LIVE_SEASON)
+    s = run_summary(roster, season, label="live season")
+    return (f"live season:     {s['clear_rate']:.1%}   (report, NOT an anchor -- free to move)   "
+            f"avg acts cleared: {s['avg_acts_cleared']:.2f}/{len(season.acts)}\n"
+            f"                 season={season.name}\n"
+            f"                 roster={len(roster)} characters, N={N}")
+
+
+def main(skip_live: bool = False) -> None:
+    roster = load_roster(REFERENCE_ROSTER)
+    season = load_season(REFERENCE_SEASON)
 
     s_base = run_summary(roster, season, label="realistic")
     s_whale = run_summary(whale(roster), season, label="whale")
@@ -383,10 +1121,58 @@ def main() -> None:
     if not quick_score_synergy_boost_ok():
         print("FAIL: team-composition-locked supports should get a quick_score boost "
              "so they aren't pruned out of the candidate search"); ok = False
+    if not hexerei_pair_gate_ok():
+        print("FAIL: Hexerei: Secret Rite should need 2+ Hexerei members on the team -- "
+             "a lone member must score exactly the same as none"); ok = False
+    if not calculator_deterministic_ok():
+        print("FAIL: tools/build_roster.py must produce byte-identical output from the "
+             "same characters.json -- roster.json feeds a CRN-based simulator, and a "
+             "wobbling input desynchronises every paired comparison"); ok = False
+    if not roster_order_independent_ok(roster, season):
+        print("FAIL: the order of characters in roster.json must not change any result "
+             "-- build_roster emits them name-sorted, which is not the order the "
+             "hand-written file used"); ok = False
     if not parallel_determinism_ok(roster, season):
         print("FAIL: serial and parallel execution of the same batch (same base_seed) "
              "must agree exactly -- splitting by run_index is supposed to be an exact "
              "transformation under CRN, not an approximation"); ok = False
+    if not season_editor_tag_catalogue_ok():
+        print("FAIL: the season editor's tag catalogue must match engine.py -- every tag "
+             "it offers as live has to move a real number, every tag it calls 'not "
+             "modelled' has to move none, and every engine hard gate must appear"); ok = False
+    if not season_editor_derive_matches_engine_ok():
+        print("FAIL: the difficulty the season editor SHOWS must equal "
+             "engine.act_requirements exactly -- otherwise the user hand-calibrates "
+             "enemy_level/total_hp against a number no simulation consumes"); ok = False
+    if not season_editor_roundtrip_ok():
+        print("FAIL: opening a season in the editor and saving it unchanged must leave "
+             "what load_season reads semantically identical, and must back the old file "
+             "up first"); ok = False
+    if not character_editor_roundtrip_ok():
+        print("FAIL: opening characters.json in the editor and saving it unchanged must "
+             "leave that file byte-identical (hand comments included), must regenerate "
+             "roster.json to exactly what tools/build_roster.py produces, and must back "
+             "both up first"); ok = False
+    if not character_editor_derive_matches_engine_ok():
+        print("FAIL: the strength decomposition the character editor SHOWS must multiply "
+             "out to engine.char_offense/char_sustain -- otherwise the user calibrates "
+             "kit_quality and archetype against a number no simulation consumes"); ok = False
+    if not character_editor_tag_catalogue_ok():
+        print("FAIL: the character editor's tag catalogue must match "
+             "tools/validate_characters.py in both directions -- a tag it shows as live "
+             "must be read by something, and one it calls 'not modelled' must not be"); ok = False
+    if not character_editor_import_merge_ok():
+        print("FAIL: a Genshin Optimizer re-import must update artifacts in place without "
+             "duplicating characters or touching hand-entered fields (kit_quality, "
+             "archetype, tags, weapon_quality, ownership flags)"); ok = False
+    if not calculator_declines_rather_than_defaults_ok():
+        print("FAIL: a derivation whose inputs are missing must decline, not default -- an "
+             "ER floor over the requirement must still PROVE er_ok, an empty preferred_sets "
+             "must decline rather than score the off-set floor, and every declined field "
+             "must reach the report and the editor labelled as a fallback"); ok = False
+    if not talent_avg_override_has_an_exit_path_ok():
+        print("FAIL: talent_avg_override must warn once real talent levels are entered -- it "
+             "wins over them, so without the warning it silently outlives its migration"); ok = False
     if not paired_comparison_significance_ok():
         print("FAIL: a paired A/B's significance warning must be judged by the discordant-pair "
              "count and exact McNemar p-value, not n_diverged/n -- a unanimous 0-vs-11 split "
@@ -395,6 +1181,14 @@ def main() -> None:
 
     print("anchors OK" if ok else "anchors FAILED")
 
+    if not skip_live:
+        print()
+        print("--- live-season report (informational; not part of the pass/fail above) ---")
+        print(f"reference:       {r_base:.1%}   (the spec -- frozen season+roster, "
+             f"{REFERENCE_SEASON.split('/')[-1]})")
+        print(live_season_report())
+
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(skip_live="--skip-live" in sys.argv)

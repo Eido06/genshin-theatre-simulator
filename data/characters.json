@@ -1,0 +1,3229 @@
+{
+  "schema_version": 1,
+  "_comment": "The ACCOUNT: every character owned, with artifacts, kit quality and unlock state. tools/build_roster.py turns this into data/roster.json (the season-eligible subset). Hand-editable; keys starting with _ are comments and are ignored by every loader.",
+  "characters": [
+    {
+      "name": "Aino",
+      "go_key": "Aino",
+      "element": "hydro",
+      "rarity": 4,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 8.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 1.0
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "atk_support",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk_": 15.2,
+            "critDMG_": 11.7,
+            "critRate_": 9.7,
+            "hp_": 4.1
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "critDMG_": 13.2,
+            "critRate_": 10.5,
+            "eleMas": 61.0,
+            "hp": 269.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "WanderersTroupe",
+          "level": 4,
+          "rarity": 5,
+          "main": "eleMas",
+          "substats": {
+            "critDMG_": 7.8,
+            "critRate_": 3.1,
+            "def": 23.0,
+            "hp": 209.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "UnfinishedReverie",
+          "level": 20,
+          "rarity": 5,
+          "main": "hydro_dmg_",
+          "substats": {
+            "atk": 18.0,
+            "atk_": 18.1,
+            "critDMG_": 13.2,
+            "critRate_": 7.0
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "FlowerOfParadiseLost",
+          "level": 16,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "atk": 19.0,
+            "critDMG_": 14.0,
+            "hp": 568.0,
+            "hp_": 9.3
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.85,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "lunar_charge_enabler"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Arlecchino",
+      "go_key": "Arlecchino",
+      "element": "pyro",
+      "rarity": 5,
+      "role": "dps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 2,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 10.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 1.0
+      },
+      "kit_quality": 1.15,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "FragmentOfHarmonicWhimsy"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.884
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk": 19.0,
+            "atk_": 4.1,
+            "critDMG_": 29.5,
+            "critRate_": 10.1
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "critDMG_": 7.8,
+            "critRate_": 17.1,
+            "def": 19.0,
+            "eleMas": 40.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "critDMG_": 27.2,
+            "critRate_": 6.6,
+            "enerRech_": 4.5,
+            "hp": 538.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "pyro_dmg_",
+          "substats": {
+            "critDMG_": 26.4,
+            "critRate_": 6.6,
+            "eleMas": 16.0,
+            "hp_": 8.7
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "GladiatorsFinale",
+          "level": 20,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "atk_": 17.5,
+            "critDMG_": 17.9,
+            "def": 39.0,
+            "eleMas": 23.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 1.2,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 1.82,
+        "er_ok": true
+      },
+      "tags": [
+        "on_field",
+        "single_target",
+        "aoe",
+        "self_heal"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Barbara",
+      "go_key": "Barbara",
+      "element": "hydro",
+      "rarity": 4,
+      "role": "healer",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 70,
+      "constellation": 6,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 4.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.8
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "hp_scaler",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "MaidenBeloved",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "critRate_": 2.7,
+            "def": 16.0,
+            "eleMas": 42.0,
+            "hp_": 20.4
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "MaidenBeloved",
+          "level": 0,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 4.7,
+            "critDMG_": 7.0,
+            "eleMas": 16.0,
+            "hp": 239.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "GildedDreams",
+          "level": 20,
+          "rarity": 5,
+          "main": "hydro_dmg_",
+          "substats": {
+            "critDMG_": 7.8,
+            "def": 37.0,
+            "enerRech_": 5.8,
+            "hp_": 19.2
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.8,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "ranged"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Beidou",
+      "go_key": "Beidou",
+      "element": "electro",
+      "rarity": 4,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 60,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 4.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.6
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "EmblemOfSeveredFate",
+          "level": 12,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk": 33.0,
+            "critDMG_": 6.2,
+            "def": 23.0,
+            "eleMas": 35.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "DesertPavilionChronicle",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "critDMG_": 26.4,
+            "def_": 12.4,
+            "hp": 239.0,
+            "hp_": 11.7
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "GladiatorsFinale",
+          "level": 20,
+          "rarity": 5,
+          "main": "electro_dmg_",
+          "substats": {
+            "atk_": 5.3,
+            "critDMG_": 20.2,
+            "hp": 478.0,
+            "hp_": 15.2
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "EmblemOfSeveredFate",
+          "level": 0,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "def_": 7.3,
+            "eleMas": 21.0,
+            "hp_": 4.7
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.7,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "aoe"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Chevreuse",
+      "go_key": "Chevreuse",
+      "element": "pyro",
+      "rarity": 4,
+      "role": "support",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 10.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 1.0
+      },
+      "kit_quality": 1.15,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "hp_scaler",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "NoblesseOblige"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "NoblesseOblige",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk": 37.0,
+            "critDMG_": 15.5,
+            "critRate_": 6.2,
+            "enerRech_": 17.5
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "NoblesseOblige",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 9.9,
+            "def": 60.0,
+            "hp": 508.0,
+            "hp_": 4.1
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "NoblesseOblige",
+          "level": 18,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "atk": 35.0,
+            "def": 53.0,
+            "enerRech_": 5.8,
+            "hp": 269.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "atk_": 9.3,
+            "critDMG_": 28.0,
+            "critRate_": 6.6,
+            "enerRech_": 5.8
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "NoblesseOblige",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "atk_": 16.9,
+            "def": 32.0,
+            "def_": 13.1,
+            "eleMas": 42.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 1.0,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field"
+      ],
+      "buff_elements": [
+        "pyro",
+        "electro"
+      ]
+    },
+    {
+      "name": "Citlali",
+      "go_key": "Citlali",
+      "element": "cryo",
+      "rarity": 5,
+      "role": "support",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 7.5,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.8
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "em_driver",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.85,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "cryo_res_shred"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Clorinde",
+      "go_key": "Clorinde",
+      "element": "electro",
+      "rarity": 5,
+      "role": "dps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 9.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "FragmentOfHarmonicWhimsy"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.242,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "critDMG_": 26.4,
+            "critRate_": 5.4,
+            "enerRech_": 5.8,
+            "hp_": 4.1
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 5.8,
+            "critDMG_": 19.4,
+            "critRate_": 11.7,
+            "hp": 508.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "SilkenMoonsSerenade",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "atk": 35.0,
+            "critDMG_": 19.4,
+            "critRate_": 9.7,
+            "enerRech_": 5.8
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "electro_dmg_",
+          "substats": {
+            "atk": 43.0,
+            "critDMG_": 15.5,
+            "critRate_": 3.9,
+            "eleMas": 44.0
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "critDMG_",
+          "substats": {
+            "atk": 33.0,
+            "atk_": 14.6,
+            "critRate_": 7.8,
+            "eleMas": 23.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 1.05,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 1.65,
+        "er_ok": true
+      },
+      "tags": [
+        "on_field",
+        "single_target",
+        "lunar_charge"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Columbina",
+      "go_key": "Columbina",
+      "element": "hydro",
+      "rarity": 5,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 8.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "hp_scaler",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "AubadeOfMorningstarAndMoon"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "AubadeOfMorningstarAndMoon",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "critDMG_": 5.4,
+            "critRate_": 13.2,
+            "def": 16.0,
+            "hp_": 11.1
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "AubadeOfMorningstarAndMoon",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 9.9,
+            "critDMG_": 11.7,
+            "critRate_": 3.9,
+            "hp_": 13.4
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "AubadeOfMorningstarAndMoon",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "atk_": 9.9,
+            "critDMG_": 11.7,
+            "critRate_": 6.2,
+            "hp": 508.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "AubadeOfMorningstarAndMoon",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "def": 16.0,
+            "def_": 19.7,
+            "eleMas": 40.0,
+            "enerRech_": 10.4
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "DesertPavilionChronicle",
+          "level": 20,
+          "rarity": 5,
+          "main": "critDMG_",
+          "substats": {
+            "atk": 19.0,
+            "critRate_": 12.4,
+            "enerRech_": 6.5,
+            "hp": 508.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.95,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "ranged",
+        "lunar_charge_enabler"
+      ],
+      "buff_elements": []
+    },
+    {
+      "_comment": "Role/archetype set from the character's established kit. kit_quality is left at the neutral 1.0 anchor -- that is a judgement call for the account owner, not something to guess.",
+      "name": "Cyno",
+      "go_key": "Cyno",
+      "element": "electro",
+      "rarity": 5,
+      "role": "dps",
+      "weapon_type": "polearm",
+      "owned": true,
+      "is_trial": true,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 8,
+        "skill": 8,
+        "burst": 8
+      },
+      "talent_avg_override": null,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.7
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": false,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "PLACEHOLDER trial-copy build, added 2026-09-06 when Season 27 named this character in the cast but the account does not own them. Not derived from anything -- retune by hand.",
+        "build_rv": 0.75,
+        "main_stat_weight": 1.0,
+        "set_quality": 0.85,
+        "crit_value": 1.45,
+        "er_ok": true
+      },
+      "tags": [
+        "on_field"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Dahlia",
+      "go_key": "Dahlia",
+      "element": "hydro",
+      "rarity": 4,
+      "role": "support",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 70,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 1.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.3
+      },
+      "kit_quality": 0.55,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "hp_scaler",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.3,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Diona",
+      "go_key": "Diona",
+      "element": "cryo",
+      "rarity": 4,
+      "role": "shielder",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 60,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 4.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.6
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "hp_scaler",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk": 37.0,
+            "critDMG_": 13.2,
+            "critRate_": 7.4,
+            "def": 37.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "DesertPavilionChronicle",
+          "level": 0,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "critRate_": 3.1,
+            "def": 19.0,
+            "enerRech_": 5.8
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "WanderersTroupe",
+          "level": 4,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "critDMG_": 6.2,
+            "critRate_": 3.1,
+            "def": 19.0,
+            "def_": 14.6
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "FlowerOfParadiseLost",
+          "level": 0,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "atk_": 4.1,
+            "critRate_": 3.1,
+            "enerRech_": 5.2
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.6,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "ranged"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Fischl",
+      "go_key": "Fischl",
+      "element": "electro",
+      "rarity": 4,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 80,
+      "constellation": 6,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 9.5,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 1.0
+      },
+      "kit_quality": 1.25,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "GoldenTroupe"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "GoldenTroupe",
+          "level": 18,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk_": 5.8,
+            "critDMG_": 14.0,
+            "critRate_": 3.1,
+            "def": 63.0
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "GoldenTroupe",
+          "level": 12,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 9.9,
+            "def": 16.0,
+            "def_": 5.8,
+            "eleMas": 40.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "atk": 16.0,
+            "critDMG_": 26.4,
+            "critRate_": 3.1,
+            "enerRech_": 16.8
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "GoldenTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "electro_dmg_",
+          "substats": {
+            "critDMG_": 15.5,
+            "eleMas": 65.0,
+            "enerRech_": 11.7,
+            "hp": 269.0
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "GoldenTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "atk": 16.0,
+            "atk_": 11.1,
+            "def": 21.0,
+            "eleMas": 70.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.95,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "battery",
+        "ranged"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Flins",
+      "go_key": "Flins",
+      "element": "electro",
+      "rarity": 5,
+      "role": "dps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 8.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.15,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 1.0,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 1.95,
+        "er_ok": true
+      },
+      "tags": [
+        "on_field",
+        "aoe",
+        "lunar_charge"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Furina",
+      "go_key": "Furina",
+      "element": "hydro",
+      "rarity": 5,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 7.5,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.8
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "hp_scaler",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.884
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "GoldenTroupe",
+          "level": 8,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk": 29.0,
+            "critRate_": 5.8,
+            "eleMas": 19.0,
+            "hp_": 5.8
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "GladiatorsFinale",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "critDMG_": 25.6,
+            "critRate_": 5.4,
+            "def_": 5.1,
+            "hp": 209.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "critDMG_": 21.0,
+            "critRate_": 10.1,
+            "eleMas": 23.0,
+            "enerRech_": 9.7
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "GoldenTroupe",
+          "level": 18,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "atk_": 4.1,
+            "critDMG_": 11.7,
+            "critRate_": 5.8,
+            "eleMas": 37.0
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "GladiatorsFinale",
+          "level": 20,
+          "rarity": 5,
+          "main": "critDMG_",
+          "substats": {
+            "atk": 19.0,
+            "critRate_": 7.4,
+            "def": 46.0,
+            "hp": 687.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.7,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Ganyu",
+      "go_key": "Ganyu",
+      "element": "cryo",
+      "rarity": 5,
+      "role": "dps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 6.7,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "WanderersTroupe"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.884
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk": 39.0,
+            "atk_": 15.2,
+            "critDMG_": 13.2,
+            "critRate_": 6.6
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 10.5,
+            "critDMG_": 7.0,
+            "critRate_": 14.4,
+            "hp": 239.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "critRate_": 8.9,
+            "eleMas": 61.0,
+            "enerRech_": 5.2,
+            "hp": 568.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "DesertPavilionChronicle",
+          "level": 20,
+          "rarity": 5,
+          "main": "cryo_dmg_",
+          "substats": {
+            "critDMG_": 19.4,
+            "critRate_": 6.6,
+            "eleMas": 42.0,
+            "hp_": 4.1
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "critDMG_": 20.2,
+            "def": 35.0,
+            "def_": 5.1,
+            "enerRech_": 10.4
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.9,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 1.3,
+        "er_ok": true
+      },
+      "tags": [
+        "on_field",
+        "ranged",
+        "aoe"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Ineffa",
+      "go_key": "Ineffa",
+      "element": "electro",
+      "rarity": 5,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 8.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "atk_support",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.8,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 1.65,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "lunar_charge"
+      ],
+      "buff_elements": []
+    },
+    {
+      "_comment": "Role/archetype set from the character's established kit. kit_quality is left at the neutral 1.0 anchor -- that is a judgement call for the account owner, not something to guess.",
+      "name": "Kaveh",
+      "go_key": "Kaveh",
+      "element": "dendro",
+      "rarity": 4,
+      "role": "dps",
+      "weapon_type": "claymore",
+      "owned": true,
+      "is_trial": true,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 8,
+        "skill": 8,
+        "burst": 8
+      },
+      "talent_avg_override": null,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.7
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "em_driver",
+      "archetype_reviewed": false,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "PLACEHOLDER trial-copy build, added 2026-09-06 when Season 27 named this character in the cast but the account does not own them. Not derived from anything -- retune by hand.",
+        "build_rv": 0.75,
+        "main_stat_weight": 1.0,
+        "set_quality": 0.85,
+        "crit_value": 1.4,
+        "er_ok": true
+      },
+      "tags": [
+        "on_field"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Kazuha",
+      "go_key": "KaedeharaKazuha",
+      "element": "anemo",
+      "rarity": 5,
+      "role": "support",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 9.5,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "em_driver",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "ViridescentVenerer"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "ViridescentVenerer",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "critDMG_": 14.8,
+            "critRate_": 6.6,
+            "eleMas": 61.0,
+            "enerRech_": 9.7
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "ViridescentVenerer",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 5.8,
+            "critDMG_": 14.0,
+            "eleMas": 61.0,
+            "enerRech_": 11.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "ViridescentVenerer",
+          "level": 20,
+          "rarity": 5,
+          "main": "eleMas",
+          "substats": {
+            "atk_": 9.9,
+            "critDMG_": 13.2,
+            "def": 39.0,
+            "hp": 448.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "eleMas",
+          "substats": {
+            "critDMG_": 7.0,
+            "critRate_": 6.6,
+            "def": 53.0,
+            "enerRech_": 9.1
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "ViridescentVenerer",
+          "level": 20,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "critDMG_": 17.9,
+            "def_": 5.8,
+            "eleMas": 37.0,
+            "hp": 448.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.9,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Kuki Shinobu",
+      "go_key": "KukiShinobu",
+      "element": "electro",
+      "rarity": 4,
+      "role": "healer",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 10.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 1.0
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "em_driver",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "critDMG_": 10.9,
+            "critRate_": 3.5,
+            "eleMas": 33.0,
+            "hp_": 16.3
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "GildedDreams",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "critDMG_": 11.7,
+            "eleMas": 96.0,
+            "enerRech_": 5.2,
+            "hp": 269.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "eleMas",
+          "substats": {
+            "critDMG_": 14.0,
+            "critRate_": 6.2,
+            "hp": 538.0,
+            "hp_": 8.7
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "eleMas",
+          "substats": {
+            "atk_": 9.9,
+            "critRate_": 8.6,
+            "def_": 5.1,
+            "hp_": 9.9
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "eleMas",
+          "substats": {
+            "critRate_": 3.9,
+            "def": 39.0,
+            "def_": 18.2,
+            "hp": 478.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 1,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field"
+      ],
+      "buff_elements": []
+    },
+    {
+      "_comment": "UNVERIFIED: this character is newer than the assistant's knowledge and the season page gives no kit detail, so role and archetype are PLACEHOLDERS chosen to under- rather than over-state them (subdps weights offense at 0.65 vs a dps's 1.0). Set role, archetype and kit_quality by hand before trusting any result that leans on this character.",
+      "name": "Lauma",
+      "go_key": "Lauma",
+      "element": "dendro",
+      "rarity": 5,
+      "role": "subdps",
+      "weapon_type": "catalyst",
+      "owned": true,
+      "is_trial": true,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 8,
+        "skill": 8,
+        "burst": 8
+      },
+      "talent_avg_override": null,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.7
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "em_driver",
+      "archetype_reviewed": false,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "PLACEHOLDER trial-copy build, added 2026-09-06 when Season 27 named this character in the cast but the account does not own them. Not derived from anything -- retune by hand.",
+        "build_rv": 0.75,
+        "main_stat_weight": 1.0,
+        "set_quality": 0.85,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [],
+      "buff_elements": []
+    },
+    {
+      "name": "Layla",
+      "go_key": "Layla",
+      "element": "cryo",
+      "rarity": 4,
+      "role": "shielder",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 8.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.6
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "hp_scaler",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "goblet",
+          "set": "OceanHuedClam",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "atk": 16.0,
+            "def": 60.0,
+            "def_": 24.8,
+            "enerRech_": 5.8
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.6,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Mona",
+      "go_key": "Mona",
+      "element": "hydro",
+      "rarity": 5,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 7.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.7
+      },
+      "kit_quality": 0.7,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "er_battery",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "EmblemOfSeveredFate",
+          "level": 8,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk_": 9.9,
+            "critDMG_": 7.0,
+            "def": 23.0,
+            "enerRech_": 6.5
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "EmblemOfSeveredFate",
+          "level": 0,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 5.3,
+            "critDMG_": 7.0,
+            "eleMas": 21.0,
+            "hp": 239.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "DeepwoodMemories",
+          "level": 20,
+          "rarity": 5,
+          "main": "enerRech_",
+          "substats": {
+            "atk": 14.0,
+            "critRate_": 10.9,
+            "def_": 5.8,
+            "eleMas": 56.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "FlowerOfParadiseLost",
+          "level": 18,
+          "rarity": 5,
+          "main": "hydro_dmg_",
+          "substats": {
+            "atk_": 14.0,
+            "critRate_": 6.2,
+            "def": 19.0,
+            "hp_": 10.5
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "EmblemOfSeveredFate",
+          "level": 14,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "atk_": 5.8,
+            "def_": 21.1,
+            "eleMas": 23.0,
+            "hp_": 4.7
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.75,
+        "main_stat_weight": 0.7,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "ranged"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Neuvillette",
+      "go_key": "Neuvillette",
+      "element": "hydro",
+      "rarity": 5,
+      "role": "dps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 70,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 6.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.15,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "hp_scaler",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "MarechausseeHunter"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.884
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "MarechausseeHunter",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk": 31.0,
+            "critDMG_": 6.2,
+            "critRate_": 6.2,
+            "def": 60.0
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "MarechausseeHunter",
+          "level": 17,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 11.1,
+            "critRate_": 6.6,
+            "def": 42.0,
+            "hp": 478.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "MarechausseeHunter",
+          "level": 18,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "atk": 47.0,
+            "eleMas": 40.0,
+            "enerRech_": 6.5,
+            "hp": 299.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "hydro_dmg_",
+          "substats": {
+            "atk": 49.0,
+            "critDMG_": 15.5,
+            "critRate_": 3.9,
+            "hp_": 10.5
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "MarechausseeHunter",
+          "level": 18,
+          "rarity": 5,
+          "main": "hp_",
+          "substats": {
+            "atk_": 8.7,
+            "critRate_": 3.9,
+            "def_": 21.1,
+            "eleMas": 16.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.6,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 0.31,
+        "er_ok": true
+      },
+      "tags": [
+        "on_field",
+        "aoe",
+        "ranged"
+      ],
+      "buff_elements": []
+    },
+    {
+      "_comment": "UNVERIFIED: this character is newer than the assistant's knowledge and the season page gives no kit detail, so role and archetype are PLACEHOLDERS chosen to under- rather than over-state them (subdps weights offense at 0.65 vs a dps's 1.0). Set role, archetype and kit_quality by hand before trusting any result that leans on this character. ASSUMPTION: this is a Special Guest Star the account does not own, added as a trial copy so the season filter accepts it. CLAUDE.md documents trial copies for unowned OPENING characters only -- if the game does not hand out unowned guests, set \"owned\": false here and they drop straight back out of the roster.",
+      "name": "Nicole",
+      "go_key": "Nicole",
+      "element": "pyro",
+      "rarity": 5,
+      "role": "subdps",
+      "weapon_type": "catalyst",
+      "owned": true,
+      "is_trial": true,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 8,
+        "skill": 8,
+        "burst": 8
+      },
+      "talent_avg_override": null,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.7
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "em_driver",
+      "archetype_reviewed": false,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "PLACEHOLDER trial-copy build, added 2026-09-06 when Season 27 named this character in the cast but the account does not own them. Not derived from anything -- retune by hand.",
+        "build_rv": 0.75,
+        "main_stat_weight": 1.0,
+        "set_quality": 0.85,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [],
+      "buff_elements": []
+    },
+    {
+      "_comment": "UNVERIFIED: this character is newer than the assistant's knowledge and the season page gives no kit detail, so role and archetype are PLACEHOLDERS chosen to under- rather than over-state them (subdps weights offense at 0.65 vs a dps's 1.0). Set role, archetype and kit_quality by hand before trusting any result that leans on this character. ASSUMPTION: this is a Special Guest Star the account does not own, added as a trial copy so the season filter accepts it. CLAUDE.md documents trial copies for unowned OPENING characters only -- if the game does not hand out unowned guests, set \"owned\": false here and they drop straight back out of the roster.",
+      "name": "Odette",
+      "go_key": "Odette",
+      "element": "cryo",
+      "rarity": 5,
+      "role": "subdps",
+      "weapon_type": "sword",
+      "owned": true,
+      "is_trial": true,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 8,
+        "skill": 8,
+        "burst": 8
+      },
+      "talent_avg_override": null,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.7
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": false,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "PLACEHOLDER trial-copy build, added 2026-09-06 when Season 27 named this character in the cast but the account does not own them. Not derived from anything -- retune by hand.",
+        "build_rv": 0.75,
+        "main_stat_weight": 1.0,
+        "set_quality": 0.85,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [],
+      "buff_elements": []
+    },
+    {
+      "name": "Ororon",
+      "go_key": "Ororon",
+      "element": "electro",
+      "rarity": 4,
+      "role": "support",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 8.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.7
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "atk_support",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "UnfinishedReverie",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk_": 4.7,
+            "critDMG_": 19.4,
+            "critRate_": 10.9,
+            "def": 16.0
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 15.2,
+            "critDMG_": 13.2,
+            "critRate_": 10.1,
+            "hp": 239.0
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "atk": 18.0,
+            "critDMG_": 28.0,
+            "critRate_": 3.9,
+            "enerRech_": 14.9
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "FragmentOfHarmonicWhimsy",
+          "level": 20,
+          "rarity": 5,
+          "main": "electro_dmg_",
+          "substats": {
+            "critDMG_": 6.2,
+            "critRate_": 9.7,
+            "eleMas": 40.0,
+            "hp": 538.0
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "UnfinishedReverie",
+          "level": 17,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "critDMG_": 18.7,
+            "def": 39.0,
+            "eleMas": 19.0,
+            "enerRech_": 9.7
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.65,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "ranged"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Qiqi",
+      "go_key": "Qiqi",
+      "element": "cryo",
+      "rarity": 5,
+      "role": "healer",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 70,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 7.5,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 0.7,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "atk_support",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "TenacityOfTheMillelith"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "TenacityOfTheMillelith",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk": 19.0,
+            "critDMG_": 15.5,
+            "critRate_": 10.1,
+            "eleMas": 33.0
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "TenacityOfTheMillelith",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "def": 35.0,
+            "eleMas": 37.0,
+            "enerRech_": 16.8,
+            "hp_": 5.3
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "TenacityOfTheMillelith",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "critDMG_": 21.0,
+            "def": 19.0,
+            "eleMas": 84.0,
+            "enerRech_": 5.8
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "MaidenBeloved",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "atk": 58.0,
+            "critDMG_": 7.8,
+            "critRate_": 10.9,
+            "hp": 209.0
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "TenacityOfTheMillelith",
+          "level": 20,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "atk_": 9.9,
+            "def": 16.0,
+            "def_": 11.7,
+            "eleMas": 61.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 1.0,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 1.9,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Rosaria",
+      "go_key": "Rosaria",
+      "element": "cryo",
+      "rarity": 4,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 70,
+      "constellation": 6,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 3.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.7
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.242,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.8,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Sandrone",
+      "go_key": "Sandrone",
+      "element": "cryo",
+      "rarity": 5,
+      "role": "dps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 8.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 1.0
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "DisenchantmentInDeepShadow"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "DisenchantmentInDeepShadow",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk_": 4.1,
+            "critDMG_": 7.8,
+            "critRate_": 14.4,
+            "enerRech_": 13.0
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "DisenchantmentInDeepShadow",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 5.3,
+            "critDMG_": 7.8,
+            "critRate_": 10.5,
+            "enerRech_": 16.2
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "DisenchantmentInDeepShadow",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "atk": 31.0,
+            "critDMG_": 14.0,
+            "critRate_": 7.0,
+            "hp": 598.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "UnfinishedReverie",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "atk": 31.0,
+            "critDMG_": 29.5,
+            "critRate_": 6.2,
+            "eleMas": 23.0
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "DisenchantmentInDeepShadow",
+          "level": 20,
+          "rarity": 5,
+          "main": "critDMG_",
+          "substats": {
+            "atk": 47.0,
+            "atk_": 9.3,
+            "critRate_": 3.9,
+            "hp": 508.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 1.4,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 1.6,
+        "er_ok": true
+      },
+      "tags": [
+        "on_field",
+        "ranged",
+        "needs_healer"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Skirk",
+      "go_key": "Skirk",
+      "element": "cryo",
+      "rarity": 5,
+      "role": "dps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 8.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.2,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 1.15,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 2.1,
+        "er_ok": true
+      },
+      "tags": [
+        "on_field",
+        "aoe",
+        "single_target",
+        "needs_healer"
+      ],
+      "buff_elements": []
+    },
+    {
+      "_comment": "Role/archetype set from the character's established kit. kit_quality is left at the neutral 1.0 anchor -- that is a judgement call for the account owner, not something to guess. ASSUMPTION: this is a Special Guest Star the account does not own, added as a trial copy so the season filter accepts it. CLAUDE.md documents trial copies for unowned OPENING characters only -- if the game does not hand out unowned guests, set \"owned\": false here and they drop straight back out of the roster.",
+      "name": "Sucrose",
+      "go_key": "Sucrose",
+      "element": "anemo",
+      "rarity": 4,
+      "role": "support",
+      "weapon_type": "catalyst",
+      "owned": true,
+      "is_trial": true,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 8,
+        "skill": 8,
+        "burst": 8
+      },
+      "talent_avg_override": null,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.7
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "em_driver",
+      "archetype_reviewed": false,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "PLACEHOLDER trial-copy build, added 2026-09-06 when Season 27 named this character in the cast but the account does not own them. Not derived from anything -- retune by hand.",
+        "build_rv": 0.75,
+        "main_stat_weight": 1.0,
+        "set_quality": 0.85,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [],
+      "buff_elements": []
+    },
+    {
+      "name": "Tighnari",
+      "go_key": "Tighnari",
+      "element": "dendro",
+      "rarity": 5,
+      "role": "dps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 9.3,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "WanderersTroupe"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.884
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "atk": 18.0,
+            "critDMG_": 25.7,
+            "critRate_": 3.5,
+            "enerRech_": 9.1
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "critDMG_": 14.0,
+            "critRate_": 16.7,
+            "def": 16.0,
+            "hp_": 5.8
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "eleMas",
+          "substats": {
+            "atk": 47.0,
+            "atk_": 15.7,
+            "critDMG_": 14.8,
+            "critRate_": 3.5
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "WanderersTroupe",
+          "level": 20,
+          "rarity": 5,
+          "main": "dendro_dmg_",
+          "substats": {
+            "atk": 19.0,
+            "atk_": 9.3,
+            "critRate_": 14.4,
+            "def": 39.0
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "DesertPavilionChronicle",
+          "level": 20,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "atk": 14.0,
+            "critDMG_": 28.0,
+            "def_": 13.1,
+            "eleMas": 19.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.95,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 0.98,
+        "er_ok": true
+      },
+      "tags": [
+        "on_field",
+        "ranged"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Xingqiu",
+      "go_key": "Xingqiu",
+      "element": "hydro",
+      "rarity": 4,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 80,
+      "constellation": 6,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 9.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.25,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "atk_support",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "FlowerOfParadiseLost"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "critDMG_": 32.6,
+            "eleMas": 16.0,
+            "enerRech_": 12.3,
+            "hp_": 4.1
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "critDMG_": 21.8,
+            "critRate_": 7.0,
+            "def": 39.0,
+            "enerRech_": 5.2
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "enerRech_",
+          "substats": {
+            "critDMG_": 14.8,
+            "critRate_": 9.3,
+            "def": 67.0,
+            "hp": 239.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "GladiatorsFinale",
+          "level": 20,
+          "rarity": 5,
+          "main": "hydro_dmg_",
+          "substats": {
+            "critDMG_": 20.2,
+            "critRate_": 6.2,
+            "enerRech_": 5.8,
+            "hp": 807.0
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "FlowerOfParadiseLost",
+          "level": 20,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "critDMG_": 19.4,
+            "def_": 13.9,
+            "enerRech_": 11.7,
+            "hp": 448.0
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.9,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": null,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Yae Miko",
+      "go_key": "YaeMiko",
+      "element": "electro",
+      "rarity": 5,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 1,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 10.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.9
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "crit_dps",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [
+        "DisenchantmentInDeepShadow"
+      ],
+      "nonartifact_crit": {
+        "cr": 0.242,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": [
+        {
+          "slot": "flower",
+          "set": "DisenchantmentInDeepShadow",
+          "level": 20,
+          "rarity": 5,
+          "main": "hp",
+          "substats": {
+            "critDMG_": 13.2,
+            "critRate_": 3.5,
+            "eleMas": 56.0,
+            "hp_": 9.9
+          }
+        },
+        {
+          "slot": "plume",
+          "set": "DisenchantmentInDeepShadow",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk",
+          "substats": {
+            "atk_": 11.1,
+            "critRate_": 5.4,
+            "def_": 13.9,
+            "enerRech_": 15.5
+          }
+        },
+        {
+          "slot": "sands",
+          "set": "DisenchantmentInDeepShadow",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "critDMG_": 14.0,
+            "def": 46.0,
+            "def_": 12.4,
+            "hp": 418.0
+          }
+        },
+        {
+          "slot": "goblet",
+          "set": "EchoesOfAnOffering",
+          "level": 20,
+          "rarity": 5,
+          "main": "atk_",
+          "substats": {
+            "critDMG_": 19.4,
+            "critRate_": 10.1,
+            "enerRech_": 5.2,
+            "hp_": 10.5
+          }
+        },
+        {
+          "slot": "circlet",
+          "set": "DisenchantmentInDeepShadow",
+          "level": 20,
+          "rarity": 5,
+          "main": "critRate_",
+          "substats": {
+            "critDMG_": 11.7,
+            "def_": 11.7,
+            "hp": 299.0,
+            "hp_": 13.4
+          }
+        }
+      ],
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 0.95,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 1.15,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "ranged"
+      ],
+      "buff_elements": []
+    },
+    {
+      "name": "Yelan",
+      "go_key": "Yelan",
+      "element": "hydro",
+      "rarity": 5,
+      "role": "subdps",
+      "weapon_type": "",
+      "owned": true,
+      "is_trial": false,
+      "is_support_cast": false,
+      "level": 90,
+      "constellation": 0,
+      "talents": {
+        "auto": 0,
+        "skill": 0,
+        "burst": 0
+      },
+      "talent_avg_override": 8.0,
+      "weapon": {
+        "name": "",
+        "refinement": 1,
+        "level": 90,
+        "quality": 0.7
+      },
+      "kit_quality": 1.0,
+      "kit_unlocks": {
+        "witchs_revelation": false,
+        "hexerei": false
+      },
+      "archetype": "hp_scaler",
+      "archetype_reviewed": true,
+      "er_requirement": null,
+      "preferred_sets": [],
+      "nonartifact_crit": {
+        "cr": 0.05,
+        "cd": 0.5
+      },
+      "nonartifact_er": 1.0,
+      "artifacts": null,
+      "unconverted": {
+        "reason": "pre-calculator hand values, copied verbatim from data/roster.json during the 2026-09-06 migration. No artifact data existed for this character at migration time, so nothing here was derived -- build_roster passes these through unchanged until `artifacts` is populated.",
+        "build_rv": 1.1,
+        "main_stat_weight": 1.0,
+        "set_quality": 1.0,
+        "crit_value": 2.0,
+        "er_ok": true
+      },
+      "tags": [
+        "off_field",
+        "ranged"
+      ],
+      "buff_elements": []
+    }
+  ]
+}

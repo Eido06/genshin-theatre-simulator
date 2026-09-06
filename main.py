@@ -1,7 +1,16 @@
 """Run the simulator and print the report.
 
-Usage: python main.py [n_runs] [team_policy]
+Usage:
+  python main.py                        interactive launcher (menu)
+  python main.py [n_runs] [team_policy]  run headlessly, as before
+  python main.py --no-menu               run headlessly with the defaults
+
   team_policy: greedy | threshold
+
+The launcher only appears when there are no arguments, --no-menu is absent, and
+stdin is a terminal. Anything else runs the simulation directly, so roadmap
+items 10 and 11 (leave-one-out, build sensitivity) can drive many unattended
+batches without a menu ever getting in the way.
 """
 
 from __future__ import annotations
@@ -9,17 +18,16 @@ from __future__ import annotations
 import sys
 import time
 
-from analytics import (format_boss_teams, format_paired_comparison, format_report,
-                       format_traces, summarize)
-from models import SimConfig, load_roster, load_season
-from policies import (BestOddsOpponentPolicy, GreedyTeamPolicy, LookaheadEconomyPolicy,
-                      RoleGapRecruitPolicy, ThresholdTeamPolicy, VigorAwareArcanaPolicy)
-from simulate import compare_arcana_policies, simulate_many
 
-
-def main() -> None:
-    n_runs = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
-    policy_name = sys.argv[2] if len(sys.argv) > 2 else "threshold"
+def run_simulation(n_runs: int = 100, policy_name: str = "threshold") -> None:
+    # Imported here, not at module scope, so the launcher's menu appears
+    # instantly: this stack costs ~120ms to import and the menu may never need it.
+    from analytics import (format_boss_teams, format_paired_comparison, format_report,
+                           format_traces, summarize)
+    from models import SimConfig, load_roster, load_season
+    from policies import (BestOddsOpponentPolicy, GreedyTeamPolicy, LookaheadEconomyPolicy,
+                          RoleGapRecruitPolicy, ThresholdTeamPolicy, VigorAwareArcanaPolicy)
+    from simulate import compare_arcana_policies, simulate_many
 
     roster = load_roster("data/roster.json")
     season = load_season("data/season.json")
@@ -69,6 +77,22 @@ def main() -> None:
         dt1 = time.perf_counter() - t1
         print(f"\narcana policy A/B ({dt1:.1f}s):")
         print(format_paired_comparison(cmp, "with_arcana", "without_arcana"))
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = list(sys.argv[1:] if argv is None else argv)
+    no_menu = "--no-menu" in args
+    args = [a for a in args if a != "--no-menu"]
+
+    interactive = sys.stdin is not None and sys.stdin.isatty()
+    if not args and not no_menu and interactive:
+        from ui.launcher import run_menu
+        if run_menu() == "quit":
+            return
+
+    n_runs = int(args[0]) if len(args) > 0 else 100
+    policy_name = args[1] if len(args) > 1 else "threshold"
+    run_simulation(n_runs, policy_name)
 
 
 if __name__ == "__main__":

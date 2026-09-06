@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Character editor &middot; Imaginarium Theatre</title>
+  <!-- The season editor's stylesheet is the shared design system: palette,
+       buttons, inputs, cards, footer, toast. This page adds only what a big
+       sortable table and a derivation panel need. -->
+  <link rel="stylesheet" href="season_editor.css">
+  <link rel="stylesheet" href="character_editor.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">IT</span>
+    <div>
+      <div class="brand-title">Character editor</div>
+      <div class="brand-sub" id="filePath">data/characters.json</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge" id="dirtyBadge" hidden>unsaved changes</span>
+    <span class="badge badge-muted" id="seasonBadge">season &hellip;</span>
+    <button class="btn" id="reloadBtn" title="Discard edits and re-read the file">Reload</button>
+    <button class="btn btn-primary" id="saveBtn" title="Write characters.json, then regenerate roster.json">Save &amp; recompute</button>
+    <button class="btn" id="closeBtn">Close</button>
+  </div>
+</header>
+
+<div class="layout layout-chars">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="pane" id="pane"></main>
+</div>
+
+<footer class="footer" id="footer">
+  <button class="footer-toggle" id="footerToggle">
+    <span id="footerSummary">checking &hellip;</span>
+    <span class="chev">&#9662;</span>
+  </button>
+  <div class="footer-body" id="footerBody"></div>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- ------------------------------------------------------------------ -->
+<!-- Templates, same convention as the season editor: real markup in the  -->
+<!-- document rather than JS string soup, so it stays readable.           -->
+<!-- ------------------------------------------------------------------ -->
+
+<template id="tpl-detail">
+  <div class="detail-grid">
+    <div class="detail-form">
+
+      <section class="card">
+        <div class="card-head">
+          <input class="input input-title" data-f="name" placeholder="Character name">
+          <button class="btn btn-ghost btn-danger" data-act="remove" title="Remove this character">&times;</button>
+        </div>
+        <div class="grid-4">
+          <label class="field">element
+            <select class="input" data-f="element"></select>
+          </label>
+          <label class="field">rarity
+            <select class="input" data-f="rarity"></select>
+          </label>
+          <label class="field">role <em>(what they do for the team)</em>
+            <select class="input" data-f="role"></select>
+          </label>
+          <label class="field">GO key
+            <input class="input" data-f="go_key" placeholder="auto">
+          </label>
+        </div>
+        <div class="row checks">
+          <label class="check"><input type="checkbox" data-f="owned"> owned</label>
+          <label class="check"><input type="checkbox" data-f="is_trial"> trial version (fixed build)</label>
+          <label class="check"><input type="checkbox" data-f="is_support_cast"> supporting cast (borrowed)</label>
+        </div>
+        <div class="hint" data-slot="seasonFlags"></div>
+      </section>
+
+      <section class="card">
+        <h3>Investment</h3>
+        <div class="grid-4">
+          <label class="field">level
+            <input class="input" data-f="level" type="number" step="1" min="1" max="90">
+          </label>
+          <label class="field">constellation
+            <input class="input" data-f="constellation" type="number" step="1" min="0" max="6">
+          </label>
+          <label class="field">weapon quality <em>(0.4 &ndash; 1.0)</em>
+            <input class="input" data-f="weapon.quality" type="number" step="0.05" min="0" max="1.5">
+          </label>
+          <label class="field">weapon name
+            <input class="input" data-f="weapon.name" placeholder="hand-entered">
+          </label>
+        </div>
+        <div class="grid-4">
+          <label class="field">talent: auto
+            <input class="input" data-f="talents.auto" type="number" step="1" min="0" max="15">
+          </label>
+          <label class="field">talent: skill
+            <input class="input" data-f="talents.skill" type="number" step="1" min="0" max="15">
+          </label>
+          <label class="field">talent: burst
+            <input class="input" data-f="talents.burst" type="number" step="1" min="0" max="15">
+          </label>
+          <label class="field">talent_avg override
+            <input class="input" data-f="talent_avg_override" type="number" step="0.1" min="0" max="15" placeholder="none">
+          </label>
+        </div>
+        <div class="hint">The override exists because roster.json used to store a single
+          fractional <span class="mono">talent_avg</span> that no triple of integers can
+          reproduce. Enter real talent levels and clear it &mdash; then the triple wins.</div>
+      </section>
+
+      <section class="card">
+        <h3>Base strength &mdash; the judgement calls nothing can derive</h3>
+        <div class="grid-2">
+          <label class="field">kit_quality <em>(within-rarity; 1.0 = solid contemporary kit)</em>
+            <input class="input" data-f="kit_quality" type="number" step="0.05" min="0.5" max="1.5">
+          </label>
+          <label class="field">archetype <em>(what their ARTIFACTS should say)</em>
+            <select class="input" data-f="archetype"></select>
+          </label>
+        </div>
+        <div class="row checks">
+          <label class="check"><input type="checkbox" data-f="archetype_reviewed"> archetype reviewed by hand</label>
+        </div>
+        <div class="hint" data-slot="archetypeNote"></div>
+        <div class="grid-4">
+          <label class="field">non-artifact CR <em>(base + ascension + weapon)</em>
+            <input class="input" data-f="nonartifact_crit.cr" type="number" step="0.01">
+          </label>
+          <label class="field">non-artifact CD
+            <input class="input" data-f="nonartifact_crit.cd" type="number" step="0.01">
+          </label>
+          <label class="field">non-artifact ER
+            <input class="input" data-f="nonartifact_er" type="number" step="0.05">
+          </label>
+          <label class="field">ER requirement <em>(blank = archetype default)</em>
+            <input class="input" data-f="er_requirement" type="number" step="0.05" placeholder="default">
+          </label>
+        </div>
+        <div class="hint">Leaving non-artifact ER at exactly <span class="mono">1.0</span> means
+          <em>not supplied</em>, not &ldquo;really 100%&rdquo;. The calculator then declines to derive
+          <span class="mono">er_ok</span> and passes the hand value through &mdash; a breakpoint
+          flipped the wrong way is worse than no answer.</div>
+      </section>
+
+      <section class="card">
+        <h3>Artifacts</h3>
+        <div data-slot="artifacts"></div>
+        <div class="row">
+          <button class="btn btn-small" data-act="add-artifact">Add piece</button>
+          <button class="btn btn-small btn-danger" data-act="clear-artifacts">Clear all (fall back to <span class="mono">unconverted</span>)</button>
+        </div>
+        <label class="field field-wide">preferred sets <em>(comma separated, GO spelling)</em>
+          <input class="input" data-f="preferred_sets" list="setList" placeholder="e.g. GoldenTroupe, MarechausseeHunter">
+        </label>
+      </section>
+
+      <section class="card">
+        <h3>Tags &amp; buff state</h3>
+        <div class="tagwrap" data-slot="tags"></div>
+        <label class="field field-wide">buff_elements <em>(Chevreuse-style element lock; comma separated)</em>
+          <input class="input" data-f="buff_elements" placeholder="e.g. pyro, electro">
+        </label>
+        <h4 class="sub-h">Kit unlocks</h4>
+        <div data-slot="unlocks"></div>
+      </section>
+
+      <details class="card sub-card">
+        <summary><span class="mono">unconverted</span> &mdash; the pre-calculator hand values</summary>
+        <div data-slot="unconverted"></div>
+      </details>
+    </div>
+
+    <aside class="detail-derived" data-slot="derived"></aside>
+  </div>
+</template>
+
+<datalist id="setList"></datalist>
+
+<script src="character_editor.js"></script>
+</body>
+</html>

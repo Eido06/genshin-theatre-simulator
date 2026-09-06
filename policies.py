@@ -17,8 +17,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from itertools import combinations
 
-from engine import (CITLALI_REACTION_TAG, HARD_GATE_TAGS, LUNAR_CHARGE_ENABLER_TAG,
-                    LUNAR_CHARGE_TAG, ScoreCache, char_offense, char_sustain)
+from engine import (ALL_HARD_GATE_TAGS, CITLALI_REACTION_TAG, HARD_GATE_TAGS,
+                    LUNAR_CHARGE_ENABLER_TAG, LUNAR_CHARGE_TAG, ScoreCache,
+                    char_offense, char_sustain)
 from models import Act, ArcanaChallenge, BoonOption, Character, EconomyState, EventSlot, Opponent
 
 CANDIDATE_POOL = 10   # prune combo search to the top-N individuals (C(10,4)=210)
@@ -60,7 +61,7 @@ def _upcoming_hard_gate_tags(remaining_acts) -> set[str]:
     tags: set[str] = set()
     for act in remaining_acts:
         for opp in act.opponents:
-            tags.update(t for t in opp.tags if t in HARD_GATE_TAGS or t == "wants_lunar_charged")
+            tags.update(t for t in opp.tags if t in ALL_HARD_GATE_TAGS)
     return tags
 
 

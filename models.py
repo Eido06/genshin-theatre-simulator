@@ -42,6 +42,22 @@ class Character:
     crit_value: float | None = None # optional: 1 + min(CR,1)*CD, overrides part of build_rv for dps
     er_ok: bool = True              # meets its ER breakpoint
 
+    # --- kit quality ---
+    # How strong this character's KIT is *within its own rarity tier*, as a
+    # multiplier on both offense and sustain. 1.0 = a solid contemporary kit
+    # for its rarity; see docs/strength_model.md for the full anchored scale.
+    #
+    # Deliberately NOT a rarity signal: RARITY_OFFENSE_MULT in engine.py owns
+    # the entire 5-star-vs-4-star gap (Invariant 9), so a top-tier 4-star and a
+    # top-tier 5-star both sit near 1.25 here and the 0.80 multiplier remains
+    # the only thing separating them. Encoding "5-stars hit harder" here too
+    # would count rarity twice.
+    #
+    # Per-character build data, like weapon_quality -- not a balance constant,
+    # so Invariant 2 does not apply. Maintained in data/characters.json and
+    # written through to data/roster.json by tools/build_roster.py.
+    kit_quality: float = 1.0        # ESTIMATE, hand-assigned per character
+
     # --- tags for matchup logic ---
     tags: list[str] = field(default_factory=list)
     # actually read by engine.py/policies.py: "ranged", "off_field",
@@ -52,7 +68,10 @@ class Character:
     #             trigger it alone, e.g. Aino), "self_heal" (sustains
     #             themself without a dedicated healer, e.g. Arlecchino),
     #             "cryo_res_shred" (Citlali's kit-native Hydro/Pyro RES
-    #             shred on Frozen/Melt-afflicted enemies)
+    #             shred on Frozen/Melt-afflicted enemies), "hexerei"
+    #             (Hexerei: Secret Rite -- fires only with 2+ tagged members
+    #             on the fielded team; emitted by tools/build_roster.py ONLY
+    #             when kit_unlocks.hexerei is true in data/characters.json)
     # inert (no logic reads them yet -- see CLAUDE.md "Known open
     # questions"): "aoe", "single_target", "battery", "shield_breaker"
 
@@ -332,18 +351,34 @@ class SimConfig:
 # Loading
 # ---------------------------------------------------------------------------
 
+def _strip_comments(raw: dict) -> dict:
+    """Drop keys starting with "_" so a hand-edited data file can carry inline
+    notes. Every loader below feeds its dict straight into a dataclass
+    constructor, which would otherwise reject an unknown key -- so without this,
+    a JSON file literally cannot explain itself. Added when
+    data/reference_season.json needed to say, in the file, that it must not be
+    edited to track the live season (CLAUDE.md Invariant 6)."""
+    return {k: v for k, v in raw.items() if not k.startswith("_")}
+
+
 def load_roster(path: str | Path) -> list[Character]:
+    """Accepts either shape:
+      - a bare JSON list of characters (data/roster.json, the original format)
+      - {"_comment": ..., "characters": [...]} (data/reference_roster.json)
+    A bare list has nowhere to hang a comment key, which is the only reason the
+    wrapped form exists."""
     raw = json.loads(Path(path).read_text())
-    return [Character(**c) for c in raw]
+    entries = raw["characters"] if isinstance(raw, dict) else raw
+    return [Character(**_strip_comments(c)) for c in entries]
 
 
 _FLAT_OPPONENT_FIELDS = {"enemy_level", "total_hp", "enemy_count", "objective", "tags"}
 
 
 def _parse_act(raw: dict) -> Act:
-    raw = dict(raw)
+    raw = _strip_comments(raw)
     if "opponents" in raw:
-        opponents = [Opponent(**o) for o in raw.pop("opponents")]
+        opponents = [Opponent(**_strip_comments(o)) for o in raw.pop("opponents")]
     else:
         # backward-compat: flat single-enemy act, wrapped as a 1-entry pool.
         opp_fields = {k: raw.pop(k) for k in list(raw) if k in _FLAT_OPPONENT_FIELDS}
@@ -351,8 +386,16 @@ def _parse_act(raw: dict) -> Act:
     return Act(opponents=opponents, **raw)
 
 
-def load_season(path: str | Path) -> Season:
-    raw = json.loads(Path(path).read_text())
+def season_from_dict(raw: dict) -> Season:
+    """Parse an already-loaded season mapping. Split out of load_season so the
+    season editor can build a Season from its in-memory document (to preview an
+    unsaved change) without round-tripping through a temp file -- and, more to
+    the point, without a second copy of this parsing that could drift."""
+    raw = _strip_comments(raw)
     raw["acts"] = [_parse_act(a) for a in raw.get("acts", [])]
-    raw["arcana"] = [ArcanaChallenge(**a) for a in raw.get("arcana", [])]
+    raw["arcana"] = [ArcanaChallenge(**_strip_comments(a)) for a in raw.get("arcana", [])]
     return Season(**raw)
+
+
+def load_season(path: str | Path) -> Season:
+    return season_from_dict(json.loads(Path(path).read_text()))

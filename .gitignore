@@ -1,0 +1,8 @@
+# Byte-compiled Python. Tracked once by mistake, which made every run show up
+# as a diff -- `git rm -r --cached __pycache__` untracked them.
+__pycache__/
+*.py[cod]
+
+# Timestamped copies the editors write beside the file they are saving
+# (ui/filesave.py). Local safety net, not project history.
+data/backups/
